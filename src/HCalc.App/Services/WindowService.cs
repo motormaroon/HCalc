@@ -450,6 +450,72 @@ public sealed class WindowService
     private double CurrentScale() => Scale;
 
     /// <summary>
+    /// Puts another window right beside this one (§14), on the side with more room on the
+    /// screen: left of a window towards the right of the screen, right of one towards the
+    /// left. Its top lines up with this window's when this window sits in the upper half of
+    /// the screen, its bottom when in the lower half. It always stays on the screen. The
+    /// visible edges are lined up, not the window rectangles, which include the invisible
+    /// resize borders.
+    /// Call it before the other window is shown (its borders are then estimated from this
+    /// window's) and again after (its own borders are known then).
+    /// </summary>
+    public void PlaceBeside(AppWindow other, IntPtr otherHwnd)
+    {
+        var me = VisibleBounds(Hwnd, out _);
+        VisibleBounds(otherHwnd, out var insets);
+        if (insets == default)
+        {
+            VisibleBounds(Hwnd, out var mine);
+            insets = mine with { Top = 0 };
+        }
+
+        var size = other.Size;
+        var width = size.Width - insets.Left - insets.Right;
+        var height = size.Height - insets.Top - insets.Bottom;
+        var work = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Nearest).WorkArea;
+
+        var roomLeft = me.Left - work.X;
+        var roomRight = work.X + work.Width - me.Right;
+        var x = roomLeft >= roomRight ? me.Left - width : me.Right;
+
+        var upperHalf = (me.Top + me.Bottom) / 2 < work.Y + work.Height / 2;
+        var y = upperHalf ? me.Top : me.Bottom - height;
+
+        x = Math.Clamp(x, work.X, Math.Max(work.X, work.X + work.Width - width));
+        y = Math.Clamp(y, work.Y, Math.Max(work.Y, work.Y + work.Height - height));
+        other.Move(new PointInt32(x - insets.Left, y - insets.Top));
+    }
+
+    /// <summary>
+    /// The part of a window that is seen, and how much of its rectangle around it is the
+    /// invisible resize border. Without the frame bounds of DWM, the whole rectangle.
+    /// </summary>
+    private static Edges VisibleBounds(IntPtr hwnd, out Edges insets)
+    {
+        GetWindowRect(hwnd, out var rect);
+        if (DwmGetWindowAttribute(hwnd, DwmwaExtendedFrameBounds, out var frame, Marshal.SizeOf<Edges>()) != 0
+            || frame.Right <= frame.Left)
+        {
+            insets = default;
+            return rect;
+        }
+
+        insets = new Edges(frame.Left - rect.Left, frame.Top - rect.Top, rect.Right - frame.Right, rect.Bottom - frame.Bottom);
+        return frame;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private record struct Edges(int Left, int Top, int Right, int Bottom);
+
+    private const int DwmwaExtendedFrameBounds = 9;
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmGetWindowAttribute(IntPtr hwnd, int attribute, out Edges value, int size);
+
+    [DllImport("user32.dll")]
+    private static extern bool GetWindowRect(IntPtr hwnd, out Edges rect);
+
+    /// <summary>
     /// Minimizes or closes the window the way the buttons of Windows do: the close goes
     /// through the same closing event as Alt+F4, so the tray and the session save still apply.
     /// </summary>

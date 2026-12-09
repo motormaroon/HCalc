@@ -738,7 +738,13 @@ public sealed partial class MainWindow : Window
         window.TapesFolderChanged += OnSettingsTapesFolderChanged;
         window.Closed += OnSettingsClosed;
         _settingsWindow = window;
+
+        // it opens right beside the app, on the side with more room (§14): placed once before it shows, and
+        // once more when its own borders are known
+        var settingsHwnd = WinRT.Interop.WindowNative.GetWindowHandle(window);
+        _windowService.PlaceBeside(window.AppWindow, settingsHwnd);
         window.Activate();
+        _windowService.PlaceBeside(window.AppWindow, settingsHwnd);
     }
 
     private void OnSettingsClosed(object sender, WindowEventArgs args)

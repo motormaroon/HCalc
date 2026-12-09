@@ -300,7 +300,7 @@ Cycles through the most recently used tapes (up to 10), like Alt+Tab: hold Ctrl 
 
 ## 14. Settings
 
-A settings window (⚙ / Ctrl+,), not modal, in the app's theme, its title bar included. ⚙ and Ctrl+, close it again when it is open, as does its own ✕; the tray menu's Settings only opens it. Every change applies at once and is stored as JSON in `%LOCALAPPDATA%\HCalc\settings.json`; an older file loads with defaults for anything it lacks.
+A settings window (⚙ / Ctrl+,), not modal, in the app's theme, its title bar included. ⚙ and Ctrl+, close it again when it is open, as does its own ✕; the tray menu's Settings only opens it. It opens right beside the app, on the side with more room on the screen (left of an app towards the right, right of one towards the left), with its top lined up with the app's when the app is in the upper half of the screen and its bottom when in the lower half; it always stays on the screen. Every change applies at once and is stored as JSON in `%LOCALAPPDATA%\HCalc\settings.json`; an older file loads with defaults for anything it lacks.
 
 - **Appearance:** Theme (Dark / Light / Follow Windows; default Dark), Use Windows accent, custom accent (preset swatches and a hex box), Calculator size, Tape text size.
 - **Layout:** Tape side (Left / Right; default Left), When the tape is narrow (Show names / Show running totals / Entries only; default names; §5). Whether the tape is shown is remembered.
