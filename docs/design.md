@@ -153,6 +153,7 @@ Labels (notes) are meant to be typed or spoken with speech-to-text.
 - The line being typed shows "Tab: note" in its note column until it has one; clicking that opens the note too.
 - A note keeps no full stop at its end (dictation adds one); an ellipsis stays. Leading and trailing spaces are trimmed.
 - Click a line's label area to add or edit its label later.
+- An open editor of the tape (a note, an amount, the tape's title) saves when you click anywhere else in HCalc, as Enter does; the note of the line being typed is kept and you are back at the amount, as with Tab. When another app takes the focus (a speech-to-text tool, say), the editor stays open, so text typed into it when HCalc comes back still lands in it.
 - Labels are single-line, max 100 characters.
 
 ### 7.4 Editing earlier lines, undo and redo

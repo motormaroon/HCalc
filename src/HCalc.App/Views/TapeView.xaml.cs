@@ -362,6 +362,72 @@ public sealed partial class TapeView : UserControl
         }
     }
 
+    /// <summary>
+    /// Saves what an open editor of the tape holds, as Enter does (Tab for the note of the
+    /// line being typed, which keeps the note and goes back to the amount) (§7.3). The window
+    /// calls it when a click lands outside the editor; it does nothing for an editor that is
+    /// no longer open.
+    /// </summary>
+    public void SaveEditor(TextBox box)
+    {
+        if (Vm is null)
+        {
+            return;
+        }
+
+        if (box == RenameBox)
+        {
+            if (Vm.IsRenaming)
+            {
+                Vm.RenameCurrent(box.Text);
+            }
+        }
+        else if (box.Tag is "draft")
+        {
+            if (Vm.InputMode == InputMode.DraftLabel)
+            {
+                Vm.LeaveDraftLabel(keep: true);
+            }
+        }
+        else if (box.Tag is int index && (Vm.IsEditingLabelOf(index) || Vm.IsEditingValueOf(index)))
+        {
+            Vm.CommitEdit(box.Text);
+        }
+    }
+
+    /// <summary>
+    /// The focus moved elsewhere in HCalc (Tab, for one): the editor saves. When the focus
+    /// leaves the window (a speech-to-text tool, another app), the editor stays open, so
+    /// text typed into it when the window comes back still lands in it.
+    /// </summary>
+    private void OnEditorLostFocus(object sender, RoutedEventArgs e)
+    {
+        if (sender is not TextBox box || !IsFocusInWindow(box))
+        {
+            return;
+        }
+
+        SaveEditor(box);
+    }
+
+    /// <summary>Whether HCalc is still the app in front: the focus moved within it.</summary>
+    private static bool IsFocusInWindow(UIElement element)
+    {
+        if (element.XamlRoot is not { } root || FocusManager.GetFocusedElement(root) is null)
+        {
+            return false;
+        }
+
+        GetWindowThreadProcessId(GetForegroundWindow(), out var processId);
+        return processId == (uint)Environment.ProcessId;
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern IntPtr GetForegroundWindow();
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern uint GetWindowThreadProcessId(IntPtr window, out uint processId);
+
     private void OnNoteHintTapped(object sender, TappedRoutedEventArgs e) => Vm?.BeginDraftLabel();
 
     private void OnDraftLabelKeyDown(object sender, KeyRoutedEventArgs e)

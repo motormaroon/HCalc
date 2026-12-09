@@ -93,6 +93,7 @@
                 FontSize="{ThemeResource HcTapeTitleFontSize}"
                 Text="{Binding RenameText, Mode=OneWay}"
                 KeyDown="OnRenameKeyDown"
+                LostFocus="OnEditorLostFocus"
                 Visibility="{Binding IsRenaming, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}" />
 
             <Button
@@ -253,6 +254,7 @@
                             Text="{Binding EditText}"
                             Tag="{Binding Index}"
                             KeyDown="OnEditorKeyDown"
+                            LostFocus="OnEditorLostFocus"
                             BorderBrush="{Binding EditHasError, Converter={StaticResource ErrorBrush}}"
                             Visibility="{Binding IsEditingValue, Converter={StaticResource BoolToVisibility}}" />
 
@@ -283,11 +285,14 @@
                                 Tapped="OnLabelTapped"
                                 Visibility="{Binding IsEditingLabel, Converter={StaticResource InverseBoolToVisibility}}" />
 
+                            <!-- The note editor of a line on the tape: Enter, or clicking
+                                 elsewhere in HCalc, saves it; Esc leaves it as it was. -->
                             <TextBox
                                 Style="{StaticResource LineEditorStyle}"
                                 Text="{Binding EditText}"
                                 Tag="{Binding Index}"
                                 KeyDown="OnEditorKeyDown"
+                                LostFocus="OnEditorLostFocus"
                                 Margin="8,0,0,0"
                                 Visibility="{Binding IsEditingLabel, Converter={StaticResource BoolToVisibility}}" />
 
@@ -347,6 +352,7 @@
                             Tag="draft"
                             PreviewKeyDown="OnDraftLabelKeyDown"
                             TextChanged="OnDraftLabelTextChanged"
+                            LostFocus="OnEditorLostFocus"
                             Visibility="{Binding IsDraftLabelOpen, Converter={StaticResource BoolToVisibility}}" />
                     </Grid>
                 </DataTemplate>

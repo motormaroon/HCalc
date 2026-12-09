@@ -376,6 +376,12 @@ public sealed partial class MainViewModel : ObservableObject
         ApplyEditState();
     }
 
+    /// <summary>Whether the note editor of this line is open.</summary>
+    public bool IsEditingLabelOf(int index) => _editingLabel && _editingIndex == index;
+
+    /// <summary>Whether the amount editor of this line is open.</summary>
+    public bool IsEditingValueOf(int index) => !_editingLabel && _editingIndex == index;
+
     /// <summary>Closes the editor without changing anything.</summary>
     public void CancelEdit()
     {

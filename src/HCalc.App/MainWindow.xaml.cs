@@ -115,6 +115,9 @@ public sealed partial class MainWindow : Window
 
         RootGrid.SizeChanged += OnRootSizeChanged;
         RootGrid.Loaded += OnRootLoaded;
+
+        // a click outside an open editor of the tape closes it and saves it (§7.3)
+        RootGrid.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler(OnRootPointerPressed), true);
         _windowService.AppWindow.Changed += OnAppWindowChanged;
         _windowService.AppWindow.Closing += OnAppWindowClosing;
         Activated += OnWindowActivated;
@@ -444,6 +447,38 @@ public sealed partial class MainWindow : Window
 
     private void OnBannerClosed(InfoBar sender, InfoBarClosedEventArgs args)
         => BannerBar.Visibility = Visibility.Collapsed;
+
+    /// <summary>
+    /// Most of HCalc cannot take the focus (the display, the empty tape, the keypad keys), so
+    /// a click there would leave an editor of the tape open. The window takes the focus
+    /// instead, and the editor saves what it holds when it loses it (§7.3).
+    /// </summary>
+    private void OnRootPointerPressed(object sender, PointerRoutedEventArgs e)
+    {
+        if (FocusManager.GetFocusedElement(RootGrid.XamlRoot) is not TextBox editor
+            || !IsWithin(editor, TapePanel)
+            || IsWithin(e.OriginalSource as DependencyObject, editor))
+        {
+            return;
+        }
+
+        // saved now, before the click opens another editor (the focus events come later)
+        TapePanel.SaveEditor(editor);
+        RootGrid.Focus(FocusState.Programmatic);
+    }
+
+    private static bool IsWithin(DependencyObject? element, DependencyObject container)
+    {
+        for (var node = element; node is not null; node = VisualTreeHelper.GetParent(node))
+        {
+            if (node == container)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     private void OnWindowActivated(object sender, WindowActivatedEventArgs args)
     {
