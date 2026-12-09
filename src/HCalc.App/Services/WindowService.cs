@@ -215,12 +215,9 @@ public sealed class WindowService
 
     /// <summary>
     /// The buttons of the title bar in effective pixels: pin, swap, collapse and settings, 36
-    /// each, and a little room on each side. They do not follow the zoom.
+    /// each, minimize and close, 46 each, and a little room. They do not follow the zoom.
     /// </summary>
-    private const int TitleButtonsWidth = 4 * 36 + 16;
-
-    /// <summary>The minimize, maximize and close of Windows in effective pixels, until Windows says.</summary>
-    private const int CaptionButtonsWidth = 3 * 46;
+    private const int TitleButtonsWidth = 4 * 36 + 8 + 2 * 46 + 4;
 
     /// <summary>The smallest window height in effective pixels at 100 % zoom: the keypad stays usable.</summary>
     public const int MinHeightAt100 = 420;
@@ -397,18 +394,12 @@ public sealed class WindowService
 
     /// <summary>
     /// The width of the collapsed window in physical pixels: the keypad, but never so narrow
-    /// that the title bar buttons slide under the minimize, maximize and close of Windows. A
+    /// that the title bar buttons do not fit. A
     /// small calculator size leaves the window a little wider than the keypad, on the tape's side.
     /// </summary>
     public int CollapsedWidth()
     {
-        var caption = AppWindow.TitleBar.RightInset;
-        if (caption <= 0)
-        {
-            caption = (int)Math.Round(CaptionButtonsWidth * Scale);
-        }
-
-        var titleBar = (int)Math.Round(TitleButtonsWidth * Scale) + caption;
+        var titleBar = (int)Math.Round(TitleButtonsWidth * Scale);
         return Math.Max(Physical(CollapsedWidthAt100), titleBar);
     }
 
@@ -433,6 +424,12 @@ public sealed class WindowService
             return;
         }
 
+        // no maximize (§5): a calculator beside other work has no use for it. Windows keeps a
+        // greyed maximize button while minimize is allowed, so its title bar goes altogether
+        // (the border stays for resizing) and HCalc draws its own minimize and close: the
+        // title bar then fits over the keypad at every calculator size
+        presenter.IsMaximizable = false;
+        presenter.SetBorderAndTitleBar(hasBorder: true, hasTitleBar: false);
         presenter.PreferredMinimumWidth = IsCollapsed ? CollapsedWidth() : Physical(MinExpandedWidthAt100);
         presenter.PreferredMinimumHeight = Physical(MinHeightAt100);
         AppWindow.SetPresenter(presenter);
@@ -440,6 +437,25 @@ public sealed class WindowService
 
     private double CurrentScale() => Scale;
 
+    /// <summary>
+    /// Minimizes or closes the window the way the buttons of Windows do: the close goes
+    /// through the same closing event as Alt+F4, so the tray and the session save still apply.
+    /// </summary>
+    public void SystemCommand(SystemCommandKind command)
+        => PostMessage(Hwnd, WmSysCommand, (IntPtr)(int)command, IntPtr.Zero);
+
+    private const uint WmSysCommand = 0x0112;
+
+    [DllImport("user32.dll")]
+    private static extern bool PostMessage(IntPtr hwnd, uint message, IntPtr wParam, IntPtr lParam);
+
     [DllImport("user32.dll")]
     private static extern uint GetDpiForWindow(IntPtr hwnd);
+}
+
+/// <summary>The window commands of Windows the title bar buttons send (WM_SYSCOMMAND).</summary>
+public enum SystemCommandKind
+{
+    Minimize = 0xF020,
+    Close = 0xF060,
 }

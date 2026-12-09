@@ -155,7 +155,7 @@ public sealed partial class MainWindow : Window
         RootGrid.Loaded -= OnRootLoaded;
         _lastRightInset = double.NaN;
         UpdateTitleBarInsets();
-        _windowService.SetPassthroughRegions([SwapButton, CollapseButton, SettingsButton, PinButton]);
+        _windowService.SetPassthroughRegions([SwapButton, CollapseButton, SettingsButton, PinButton, MinimizeButton, CloseButton]);
 
         // see-through waits until the window is up: a pinned window must not fade while
         // it is still coming up
@@ -695,6 +695,13 @@ public sealed partial class MainWindow : Window
     // ---- the settings window (§14) ----
 
     private void OnSettingsClick(object sender, RoutedEventArgs e) => OpenSettings();
+
+    // ---- minimize and close: the title bar of Windows is gone, so HCalc draws its own ----
+
+    private void OnMinimizeClick(object sender, RoutedEventArgs e) => _windowService.SystemCommand(SystemCommandKind.Minimize);
+
+    /// <summary>Close takes the same way as Alt+F4: to the tray or out, as the settings say (§13).</summary>
+    private void OnCloseClick(object sender, RoutedEventArgs e) => _windowService.SystemCommand(SystemCommandKind.Close);
 
     private void OnSettingsAcceleratorInvoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
