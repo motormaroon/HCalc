@@ -169,6 +169,7 @@ Labels (notes) are meant to be typed or spoken with speech-to-text.
 ### 7.5 Amounts on the tape
 
 - Each entry line shows its running total at the end of the line, in secondary text (still ≥ 7:1 contrast). `=` lines show their value in bold instead.
+- A `=` line has a thin rule above it, like a till receipt, so subtotals close their groups. Its note, if it has one, is bold and in the accent text colour; entry notes stay in secondary text. A total named like an entry ("Curd, 400 g") then stands out at a glance. An unnamed total shows no note.
 - Amounts and running totals are **right-aligned with their decimal points in one column**, whatever the number of decimals, so the tape reads like a ledger. Each column is as wide as the widest number in it (at least 6 characters), so small amounts leave room for the names and a large one widens the column for the whole tape. Lines that could not be read (§8.3) keep their raw text.
 - **The ".00" button** in the tape header (shown only when some amount on the tape has decimals; remembered for every tape) makes amounts uniform: every amount in a column gets the column's most decimals (2 → 2.00 beside 4.84). With Settings → Numbers → **Pad whole digits with zeros** (default on), whole digits are also padded with zeros to the column's widest (045.00 beside 120.00).
   - Amounts and running totals are made uniform separately; `=` lines included.

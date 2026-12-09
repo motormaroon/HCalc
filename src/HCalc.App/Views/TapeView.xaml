@@ -190,6 +190,15 @@
                             </MenuFlyout>
                         </Grid.ContextFlyout>
 
+                        <!-- A total closes a group, like the rule on a till receipt (§7.5). -->
+                        <Border
+                            Grid.ColumnSpan="5"
+                            Height="1"
+                            Margin="4,0,0,0"
+                            VerticalAlignment="Top"
+                            Background="{ThemeResource HcBorder}"
+                            Visibility="{Binding IsTotal, Converter={StaticResource BoolToVisibility}}" />
+
                         <!-- The operator of the line: clicking it opens the menu. -->
                         <Button
                             Grid.Column="0"
@@ -274,7 +283,7 @@
                             while the name is being edited or typed.
                         -->
                         <Grid Grid.Column="2" Visibility="{Binding ShowName, Converter={StaticResource BoolToVisibility}}">
-                            <!-- The label of the line. -->
+                            <!-- The label of an entry. -->
                             <TextBlock
                                 Text="{Binding Label}"
                                 Foreground="{ThemeResource HcSecondaryText}"
@@ -283,7 +292,19 @@
                                 VerticalAlignment="Center"
                                 TextTrimming="CharacterEllipsis"
                                 Tapped="OnLabelTapped"
-                                Visibility="{Binding IsEditingLabel, Converter={StaticResource InverseBoolToVisibility}}" />
+                                Visibility="{Binding ShowItemNote, Converter={StaticResource BoolToVisibility}}" />
+
+                            <!-- The label of a total: bold, in the accent colour (§7.5). -->
+                            <TextBlock
+                                Text="{Binding Label}"
+                                Foreground="{ThemeResource HcAccentText}"
+                                FontSize="{ThemeResource HcTapeSmallFontSize}"
+                                FontWeight="SemiBold"
+                                Margin="8,0,0,0"
+                                VerticalAlignment="Center"
+                                TextTrimming="CharacterEllipsis"
+                                Tapped="OnLabelTapped"
+                                Visibility="{Binding ShowTotalNote, Converter={StaticResource BoolToVisibility}}" />
 
                             <!-- The note editor of a line on the tape: Enter, or clicking
                                  elsewhere in HCalc, saves it; Esc leaves it as it was. -->

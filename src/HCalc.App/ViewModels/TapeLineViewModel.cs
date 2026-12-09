@@ -52,6 +52,8 @@ public sealed partial class TapeLineViewModel : ObservableObject
 
     /// <summary>True for a "=" line.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowItemNote))]
+    [NotifyPropertyChangedFor(nameof(ShowTotalNote))]
     public partial bool IsTotal { get; set; }
 
     /// <summary>True when the line could not be read from the file.</summary>
@@ -74,6 +76,8 @@ public sealed partial class TapeLineViewModel : ObservableObject
     /// <summary>True while the label of the line is being edited.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowName))]
+    [NotifyPropertyChangedFor(nameof(ShowItemNote))]
+    [NotifyPropertyChangedFor(nameof(ShowTotalNote))]
     public partial bool IsEditingLabel { get; set; }
 
     /// <summary>True while the raw text of an invalid line is being edited.</summary>
@@ -105,6 +109,15 @@ public sealed partial class TapeLineViewModel : ObservableObject
 
     /// <summary>The name column is shown unless hidden, and always while the name is being edited or typed.</summary>
     public bool ShowName => !HideName || IsEditingLabel || IsDraftLabelOpen;
+
+    /// <summary>The note of an entry: small and secondary.</summary>
+    public bool ShowItemNote => !IsTotal && !IsEditingLabel;
+
+    /// <summary>
+    /// The note of a total: bold and in the accent colour, so an entry's name put on a total
+    /// by mistake stands out (§7.5).
+    /// </summary>
+    public bool ShowTotalNote => IsTotal && !IsEditingLabel;
 
     /// <summary>
     /// The line being typed has no note yet: it says how to add one, "Tab: note" (§7.3).
