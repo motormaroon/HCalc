@@ -460,7 +460,12 @@ public sealed class WindowService
     /// Call it before the other window is shown (its borders are then estimated from this
     /// window's) and again after (its own borders are known then).
     /// </summary>
-    public void PlaceBeside(AppWindow other, IntPtr otherHwnd)
+    /// <param name="following">
+    /// True when this window moved or changed size and the other follows it: the other keeps
+    /// the side it is on, so it does not jump across while this window is dragged past the
+    /// middle of the screen, and changes side only when there is no room left on it.
+    /// </param>
+    public void PlaceBeside(AppWindow other, IntPtr otherHwnd, bool following = false)
     {
         var me = VisibleBounds(Hwnd, out _);
         VisibleBounds(otherHwnd, out var insets);
@@ -474,20 +479,30 @@ public sealed class WindowService
         var size = other.Size;
         var width = size.Width - insets.Left - insets.Right;
         var height = me.Bottom - me.Top;
-        other.Resize(new SizeInt32(size.Width, height + insets.Top + insets.Bottom));
         var work = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Nearest).WorkArea;
 
         var roomLeft = me.Left - work.X;
         var roomRight = work.X + work.Width - me.Right;
-        var x = roomLeft >= roomRight ? me.Left - width : me.Right;
+        var onLeft = following && _besideOnLeft is { } side
+            ? (side ? roomLeft >= width || roomLeft >= roomRight : roomRight < width && roomLeft > roomRight)
+            : roomLeft >= roomRight;
+        _besideOnLeft = onLeft;
+        var x = onLeft ? me.Left - width : me.Right;
 
         var upperHalf = (me.Top + me.Bottom) / 2 < work.Y + work.Height / 2;
         var y = upperHalf ? me.Top : me.Bottom - height;
 
         x = Math.Clamp(x, work.X, Math.Max(work.X, work.X + work.Width - width));
         y = Math.Clamp(y, work.Y, Math.Max(work.Y, work.Y + work.Height - height));
-        other.Move(new PointInt32(x - insets.Left, y - insets.Top));
+        // one call: moving and resizing apart would show the window half-way between the two
+        other.MoveAndResize(new RectInt32(x - insets.Left, y - insets.Top, size.Width, height + insets.Top + insets.Bottom));
     }
+
+    /// <summary>The side the window placed by <see cref="PlaceBeside"/> is on: left of this one, or right.</summary>
+    private bool? _besideOnLeft;
+
+    /// <summary>Whether the window is shown in its normal state: not minimized, not hidden in the tray.</summary>
+    public bool IsShownNormally => AppWindow.IsVisible && IsNormalState();
 
     /// <summary>
     /// The part of a window that is seen, and how much of its rectangle around it is the

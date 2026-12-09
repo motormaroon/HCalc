@@ -150,6 +150,14 @@ public sealed partial class MainWindow : Window
     private void OnAppWindowChanged(AppWindow sender, AppWindowChangedEventArgs args)
     {
         UpdateTitleBarInsets();
+
+        // the settings window stays beside the app when the app is moved, resized, or its
+        // tape slides in or out (§14); a minimized or hidden app leaves it where it is
+        if (_settingsWindow is not null && (args.DidPositionChange || args.DidSizeChange)
+            && _windowService.IsShownNormally)
+        {
+            _windowService.PlaceBeside(_settingsWindow.AppWindow, WinRT.Interop.WindowNative.GetWindowHandle(_settingsWindow), following: true);
+        }
     }
 
     private async void OnRootLoaded(object sender, RoutedEventArgs e)
