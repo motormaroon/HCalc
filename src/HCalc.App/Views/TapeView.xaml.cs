@@ -403,9 +403,9 @@ public sealed partial class TapeView : UserControl
     }
 
     /// <summary>
-    /// The key that finishes the line that is being typed: Enter and the operator keys of
-    /// the numpad. The "+", "-", "/" and "*" of the main keyboard are typed into the note,
-    /// so "1/2 kg" or a dictated "-" does not finish the line halfway (§7.3).
+    /// The key that finishes the line that is being typed: Enter, the operator keys of the
+    /// numpad, and the "+" and "=" of the main keyboard. The "-", "/" and "*" of the main
+    /// keyboard are typed into the note, so "1/2 kg" or "Coupon - store" stays whole (§7.3).
     /// </summary>
     private static string? DraftLabelKey(VirtualKey key)
     {
@@ -427,8 +427,20 @@ public sealed partial class TapeView : UserControl
                 return "/";
         }
 
+        // the "=" key of the main keyboard: "=" alone, "+" with Shift
+        if ((int)key == 0xBB)
+        {
+            return IsShiftDown() ? "+" : "=";
+        }
+
         return null;
     }
+
+    private static bool IsShiftDown()
+        => (GetKeyState(0x10) & 0x8000) != 0;
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern short GetKeyState(int virtualKey);
 
     /// <summary>
     /// Puts the cursor in the editor of a line. The editor only exists after the next layout

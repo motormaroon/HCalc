@@ -250,6 +250,14 @@ public sealed partial class MainViewModel : ObservableObject
 
     private void OnKey(string? key)
     {
+        // an operator or "=" clicked on the keypad while the note is open finishes the line
+        // the same way as the keyboard does, tidying the note first (§7.3)
+        if (_draftLabelOpen && key is "+" or "-" or "*" or "/" or "=")
+        {
+            CommitDraftLabel(key);
+            return;
+        }
+
         switch (key)
         {
             case "C":

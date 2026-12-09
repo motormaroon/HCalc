@@ -148,7 +148,8 @@ Everything shown (running totals per line, `=` values, display) is **derived** f
 Labels (notes) are meant to be typed or spoken with speech-to-text.
 
 - **Tab** opens the note of the line being typed, before or after its amount: a note can be spoken first and the amount typed after it. Tab in the note goes back to the amount and keeps the note; Esc in the note drops the note only.
-- In the note, **Enter** or a **numpad** operator (+ − × ÷) finishes the line, and is never typed into the note. The + − / * of the main keyboard are typed into the note ("1/2 kg", "Coupon - store"), so a note is never cut off halfway. With no amount yet, they go back to the amount instead.
+- In the note, **Enter**, **+** and **=** (main keyboard or numpad), the numpad's − × ÷, and the keypad's operators and = finish the line; the key is never typed into the note. The − / * of the main keyboard are typed into the note ("1/2 kg", "Coupon - store"), so a note is never cut off halfway. With no amount yet, the finishing keys go back to the amount instead.
+- The note box spans the line's name and running-total columns (the line being typed has no total yet), so the note can be read while it is typed or spoken.
 - The line being typed shows "Tab: note" in its note column until it has one; clicking that opens the note too.
 - A note keeps no full stop at its end (dictation adds one); an ellipsis stays. Leading and trailing spaces are trimmed.
 - Click a line's label area to add or edit its label later.

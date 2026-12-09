@@ -306,16 +306,6 @@
                                 Tapped="OnNoteHintTapped"
                                 Visibility="{Binding ShowNoteHint, Converter={StaticResource BoolToVisibility}}" />
 
-                            <!-- The label of the line that is being typed (Tab). The keys that
-                                 finish the line are caught before the box types them. -->
-                            <TextBox
-                                Style="{StaticResource LineEditorStyle}"
-                                Text="{Binding Label, Mode=TwoWay}"
-                                Margin="8,0,0,0"
-                                Tag="draft"
-                                PreviewKeyDown="OnDraftLabelKeyDown"
-                                TextChanged="OnDraftLabelTextChanged"
-                                Visibility="{Binding IsDraftLabelOpen, Converter={StaticResource BoolToVisibility}}" />
                         </Grid>
 
                         <!-- The line that is being typed. -->
@@ -341,6 +331,23 @@
                             Typography.NumeralAlignment="Tabular">
                             <Run Text="{Binding RunningTotalText}" /><Run Text="{Binding TotalPad}" Foreground="Transparent" />
                         </TextBlock>
+
+                        <!--
+                            The label of the line that is being typed (Tab). It spans the name,
+                            the marker and the running total, which that line does not have yet,
+                            so the note can be read while it is typed or spoken. The keys that
+                            finish the line are caught before the box types them.
+                        -->
+                        <TextBox
+                            Grid.Column="2"
+                            Grid.ColumnSpan="3"
+                            Style="{StaticResource LineEditorStyle}"
+                            Text="{Binding Label, Mode=TwoWay}"
+                            Margin="8,0,0,0"
+                            Tag="draft"
+                            PreviewKeyDown="OnDraftLabelKeyDown"
+                            TextChanged="OnDraftLabelTextChanged"
+                            Visibility="{Binding IsDraftLabelOpen, Converter={StaticResource BoolToVisibility}}" />
                     </Grid>
                 </DataTemplate>
             </ListView.ItemTemplate>
