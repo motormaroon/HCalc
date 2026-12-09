@@ -263,6 +263,7 @@
                             Text="{Binding EditText}"
                             Tag="{Binding Index}"
                             KeyDown="OnEditorKeyDown"
+                            PreviewKeyDown="OnEditorPreviewKeyDown"
                             LostFocus="OnEditorLostFocus"
                             BorderBrush="{Binding EditHasError, Converter={StaticResource ErrorBrush}}"
                             Visibility="{Binding IsEditingValue, Converter={StaticResource BoolToVisibility}}" />
@@ -275,6 +276,7 @@
                             Text="{Binding EditText}"
                             Tag="{Binding Index}"
                             KeyDown="OnEditorKeyDown"
+                            PreviewKeyDown="OnEditorPreviewKeyDown"
                             BorderBrush="{Binding EditHasError, Converter={StaticResource ErrorBrush}}"
                             Visibility="{Binding IsEditingInvalid, Converter={StaticResource BoolToVisibility}}" />
 
@@ -313,6 +315,7 @@
                                 Text="{Binding EditText}"
                                 Tag="{Binding Index}"
                                 KeyDown="OnEditorKeyDown"
+                                PreviewKeyDown="OnEditorPreviewKeyDown"
                                 LostFocus="OnEditorLostFocus"
                                 Margin="8,0,0,0"
                                 Visibility="{Binding IsEditingLabel, Converter={StaticResource BoolToVisibility}}" />

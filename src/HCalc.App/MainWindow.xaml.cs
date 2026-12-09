@@ -1203,7 +1203,8 @@ public sealed partial class MainWindow : Window
                 return "C";
 
             case VirtualKey.Delete:
-                return "CE";
+                // Ctrl+Delete deletes the last line of the tape (§7.4); Delete alone is CE
+                return IsControlDown() ? "delete-last" : "CE";
 
             case VirtualKey.Back:
                 return "back";

@@ -161,6 +161,7 @@ Labels (notes) are meant to be typed or spoken with speech-to-text.
 - **Click a number** → inline edit; Enter commits, Esc cancels.
 - **Click an operator** → small menu of `+ − × ÷` (and "start value" for the first line).
 - **Right-click a line** → Insert line above, Insert line below, Delete line, Copy this line's value, Copy whole tape.
+- **Ctrl+Delete** deletes a line from the keyboard: the line whose amount or note is open, or else the last line of the tape. Like every edit, Ctrl+Z brings it back.
 - Total lines (`=`) can be deleted or inserted like any line.
 - **Undo / Redo** (Ctrl+Z / Ctrl+Y, or ↶ / ↷ in the tape footer) cover every tape edit and committed entry since the tape was opened. `CE` is one undo step when it cleared something.
 - **`C` can be undone.** The tape `C` ends is kept with its own undo history and the entry that was being typed. Undo with nothing left to undo on the current tape goes back to it, as it was left; Redo past the last step ends it again. A new action on the tape that came back drops that redo, as with any undo. Up to 20 ended tapes are kept while the app runs; an empty one is not kept. Opening a saved tape or changing the tapes folder forgets them.
@@ -274,6 +275,7 @@ Cycles through the most recently used tapes (up to 10), like Alt+Tab: hold Ctrl 
 | Enter, `=` | Total |
 | Esc | C (new tape) |
 | Delete | CE |
+| Ctrl+Delete | Delete the open line, or else the last line (§7.4) |
 | Backspace | Delete last digit |
 | `%` | Percent |
 | F9 | ± |

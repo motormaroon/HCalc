@@ -312,6 +312,10 @@ public sealed partial class MainViewModel : ObservableObject
                 BeginDraftLabel();
                 break;
 
+            case "delete-last":
+                DeleteLine(_engine.Tape.Lines.Count - 1);
+                break;
+
             case "undo":
                 Undo();
                 break;

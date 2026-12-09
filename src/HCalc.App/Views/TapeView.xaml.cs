@@ -343,6 +343,22 @@ public sealed partial class TapeView : UserControl
 
     // ---- the editors ----
 
+    /// <summary>
+    /// Ctrl+Delete in a line's editor deletes that line (§7.4). Caught before the box, which
+    /// would otherwise delete the next word.
+    /// </summary>
+    private void OnEditorPreviewKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (Vm is null || sender is not TextBox { Tag: int index } || e.Key != VirtualKey.Delete
+            || (GetKeyState(0x11) & 0x8000) == 0)
+        {
+            return;
+        }
+
+        Vm.DeleteLine(index);
+        e.Handled = true;
+    }
+
     private void OnEditorKeyDown(object sender, KeyRoutedEventArgs e)
     {
         if (Vm is null || sender is not TextBox box)
