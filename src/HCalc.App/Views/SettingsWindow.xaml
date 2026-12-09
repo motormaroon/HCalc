@@ -358,18 +358,39 @@
                     </Grid>
                 </Border>
 
-                <!-- once a day HCalc asks GitHub for a newer version; it only links to it (§14) -->
+                <!-- once a day HCalc asks GitHub for a newer version; it only links to it. Check now
+                     asks at once, with the switch on or off (§14) -->
                 <Border Style="{StaticResource RowCard}">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
                         <TextBlock
                             Text="Check for updates"
                             Style="{StaticResource RowLabel}"
                             ToolTipService.ToolTip="Once a day HCalc asks GitHub whether a newer version is out. Nothing is downloaded or installed by itself." />
-                        <ToggleSwitch x:Name="CheckForUpdatesSwitch" Grid.Column="1" Style="{StaticResource RowSwitch}" />
+                        <Button
+                            x:Name="CheckNowButton"
+                            Grid.Column="1"
+                            Content="Check now"
+                            Click="OnCheckNowClick"
+                            Margin="0,0,8,0"
+                            VerticalAlignment="Center" />
+                        <ToggleSwitch x:Name="CheckForUpdatesSwitch" Grid.Column="2" Style="{StaticResource RowSwitch}" />
+                        <TextBlock
+                            x:Name="UpdateStatusText"
+                            Grid.Row="1"
+                            Grid.ColumnSpan="3"
+                            Margin="0,0,0,6"
+                            FontSize="11"
+                            TextWrapping="Wrap"
+                            Foreground="{ThemeResource HcSecondaryText}" />
                     </Grid>
                 </Border>
 

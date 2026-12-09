@@ -106,6 +106,49 @@ public class UpdateCheckTests
         Assert.Equal("0.1.21", UpdateCheck.ToShow(state, Current, forBanner: true)?.Version);
     }
 
+    private static readonly System.Globalization.CultureInfo Invariant = System.Globalization.CultureInfo.InvariantCulture;
+
+    [Fact]
+    public void DescribesANeverCheckedState()
+        => Assert.Equal("Not checked yet.", UpdateCheck.Describe(UpdateState.None, Current, Now, failed: false, Invariant));
+
+    [Fact]
+    public void DescribesAFailedCheck()
+        => Assert.Equal("Could not reach GitHub. Try again later.",
+            UpdateCheck.Describe(UpdateState.None with { LastCheck = Now }, Current, Now, failed: true, Invariant));
+
+    [Theory]
+    [InlineData(0, "Up to date. Checked today at 12:00.")]
+    [InlineData(-14, "Up to date. Checked yesterday at 22:00.")]
+    [InlineData(-50, "Up to date. Checked on 7 Dec at 10:00.")]
+    public void DescribesWhenItLastChecked(int hours, string expected)
+    {
+        var state = UpdateState.None with { LastCheck = Now.AddHours(hours), LatestVersion = "0.1.19", LatestUrl = "https://github.com/motormaroon/HCalc/releases" };
+        Assert.Equal(expected, UpdateCheck.Describe(state, Current, Now, failed: false, Invariant));
+    }
+
+    [Fact]
+    public void DescribesANewerVersionEvenWhenItsBannerWasClosed()
+    {
+        var state = UpdateState.None with
+        {
+            LastCheck = Now,
+            LatestVersion = "0.1.20",
+            LatestUrl = "https://github.com/motormaroon/HCalc/releases/tag/v0.1.20",
+            DismissedVersion = "0.1.20",
+        };
+
+        Assert.Equal("HCalc 0.1.20 is available. Checked today at 12:00.",
+            UpdateCheck.Describe(state, Current, Now, failed: false, Invariant));
+    }
+
+    [Fact]
+    public void DescribesTheCheckInLocalTime()
+    {
+        var state = UpdateState.None with { LastCheck = new DateTimeOffset(2026, 12, 9, 6, 30, 0, TimeSpan.Zero) };
+        Assert.Equal("Up to date. Checked today at 12:00.", UpdateCheck.Describe(state, Current, Now, failed: false, Invariant));
+    }
+
     [Fact]
     public void TheCurrentVersionHasThreeParts()
         => Assert.Equal(new Version(0, 1, 19), UpdateCheck.Normalize(new Version(0, 1, 19, 0)));

@@ -65,7 +65,8 @@ Download `HCalc-Setup-<version>.exe` from the GitHub releases and run it.
   `%LOCALAPPDATA%\HCalc\settings.json`**.
 - Once a day HCalc asks GitHub whether a newer version is out, and if so shows a
   banner with a download link. It never downloads or installs anything by
-  itself. Turn it off in Settings (Check for updates).
+  itself. Turn it off in Settings (Check for updates), where **Check now** asks
+  at once.
 
 ### SmartScreen
 

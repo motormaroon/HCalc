@@ -436,6 +436,23 @@ public sealed partial class SettingsWindow : Window
         }
     }
 
+    /// <summary>The owner asked for an update check now (§14).</summary>
+    public event EventHandler? CheckNowRequested;
+
+    private void OnCheckNowClick(object sender, RoutedEventArgs e)
+    {
+        CheckNowButton.IsEnabled = false;
+        UpdateStatusText.Text = "Checking…";
+        CheckNowRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>The line under "Check for updates": what the last check found and when. Ends a check now.</summary>
+    public void ShowUpdateStatus(string text)
+    {
+        UpdateStatusText.Text = text;
+        CheckNowButton.IsEnabled = true;
+    }
+
     /// <summary>A newer version in About, as a link to its release page; null hides it (§14).</summary>
     public void ShowUpdate(AvailableUpdate? update)
     {

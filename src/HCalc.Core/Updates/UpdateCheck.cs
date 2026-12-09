@@ -121,6 +121,41 @@ public static class UpdateCheck
         return new AvailableUpdate(latest.ToString(), state.LatestUrl);
     }
 
+    /// <summary>
+    /// The line under "Check for updates" in Settings: what the last check found and when.
+    /// <paramref name="failed"/> is true when the check just asked for could not get an answer.
+    /// </summary>
+    public static string Describe(UpdateState state, Version current, DateTimeOffset now, bool failed, IFormatProvider? culture = null)
+    {
+        if (failed)
+        {
+            return "Could not reach GitHub. Try again later.";
+        }
+
+        if (state.LastCheck is not { } last)
+        {
+            return "Not checked yet.";
+        }
+
+        var when = When(last.ToOffset(now.Offset), now, culture);
+        return ToShow(state, current, forBanner: false) is { } update
+            ? $"HCalc {update.Version} is available. Checked {when}."
+            : $"Up to date. Checked {when}.";
+    }
+
+    /// <summary>"today at 18:20", "yesterday at 09:05" or "on 7 Dec at 18:20".</summary>
+    private static string When(DateTimeOffset at, DateTimeOffset now, IFormatProvider? culture)
+    {
+        var time = at.ToString("HH:mm", culture);
+        var days = (now.Date - at.Date).Days;
+        return days switch
+        {
+            0 => $"today at {time}",
+            1 => $"yesterday at {time}",
+            _ => $"on {at.ToString("d MMM", culture)} at {time}",
+        };
+    }
+
     private static bool IsTrue(JsonElement root, string name)
         => root.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.True;
 }

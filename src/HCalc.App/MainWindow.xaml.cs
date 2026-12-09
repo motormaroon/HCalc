@@ -505,12 +505,39 @@ public sealed partial class MainWindow : Window
         }
 
         _settingsWindow?.ShowUpdate(UpdateCheck.ToShow(_updateState, UpdateService.CurrentVersion, forBanner: false));
+        _settingsWindow?.ShowUpdateStatus(DescribeUpdate(failed: false));
         if (UpdateCheck.ToShow(_updateState, UpdateService.CurrentVersion, forBanner: true) is { } update
             && !BannerBar.IsOpen)
         {
             ShowUpdateBanner(update);
         }
     }
+
+    /// <summary>
+    /// Check now in Settings: asks GitHub at once, whether the daily check is on or not, and
+    /// shows what it found there. A newer version also gets its link in About; the banner is
+    /// left to the daily check.
+    /// </summary>
+    private async void OnCheckNowRequested(object? sender, EventArgs e)
+    {
+        var latest = await UpdateService.FetchLatestAsync();
+        if (latest is not null)
+        {
+            _updateState = _updateState with
+            {
+                LastCheck = DateTimeOffset.Now,
+                LatestVersion = latest.Version,
+                LatestUrl = latest.Url,
+            };
+            SaveUpdateState();
+        }
+
+        _settingsWindow?.ShowUpdate(UpdateCheck.ToShow(_updateState, UpdateService.CurrentVersion, forBanner: false));
+        _settingsWindow?.ShowUpdateStatus(DescribeUpdate(failed: latest is null));
+    }
+
+    private string DescribeUpdate(bool failed)
+        => UpdateCheck.Describe(_updateState, UpdateService.CurrentVersion, DateTimeOffset.Now, failed, CultureInfo.CurrentCulture);
 
     private void ShowUpdateBanner(AvailableUpdate update)
     {
@@ -885,6 +912,9 @@ public sealed partial class MainWindow : Window
             window.ShowUpdate(UpdateCheck.ToShow(_updateState, UpdateService.CurrentVersion, forBanner: false));
         }
 
+        window.ShowUpdateStatus(DescribeUpdate(failed: false));
+        window.CheckNowRequested += OnCheckNowRequested;
+
         window.SettingsChanged += OnSettingsChanged;
         window.TapesFolderChanged += OnSettingsTapesFolderChanged;
         window.Closed += OnSettingsClosed;
@@ -904,6 +934,7 @@ public sealed partial class MainWindow : Window
         {
             _settingsWindow.SettingsChanged -= OnSettingsChanged;
             _settingsWindow.TapesFolderChanged -= OnSettingsTapesFolderChanged;
+            _settingsWindow.CheckNowRequested -= OnCheckNowRequested;
             _settingsWindow.Closed -= OnSettingsClosed;
         }
 
