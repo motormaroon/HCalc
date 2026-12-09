@@ -5,6 +5,7 @@ using HCalc.App.Services;
 using HCalc.Core;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Windows.Graphics;
 
@@ -17,10 +18,10 @@ namespace HCalc.App.Views;
 public sealed partial class SettingsWindow : Window
 {
     /// <summary>The width of the window in effective pixels; no size setting changes it.</summary>
-    private const int BaseWidth = 440;
+    private const int BaseWidth = 360;
 
-    /// <summary>The height of the window in effective pixels; the content scrolls past it.</summary>
-    private const int BaseHeight = 600;
+    /// <summary>The height of the window in effective pixels until it is placed beside the calculator, which gives it the calculator's height; the content scrolls.</summary>
+    private const int BaseHeight = 480;
 
     /// <summary>The preset accents the owner can pick (§6).</summary>
     private static readonly string[] PresetAccents =
@@ -431,7 +432,12 @@ public sealed partial class SettingsWindow : Window
         }
     }
 
-    private void OnCloseClick(object sender, RoutedEventArgs e) => Close();
+    /// <summary>Esc closes the window; every change is already applied and saved (§14).</summary>
+    private void OnEscapeInvoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        Close();
+    }
 
     /// <summary>The DPI scale of the monitor the window is on.</summary>
     private double DpiScale()

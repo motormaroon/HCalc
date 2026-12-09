@@ -300,7 +300,7 @@ Cycles through the most recently used tapes (up to 10), like Alt+Tab: hold Ctrl 
 
 ## 14. Settings
 
-A settings window (⚙ / Ctrl+,), not modal, in the app's theme, its title bar included. ⚙ and Ctrl+, close it again when it is open, as does its own ✕; the tray menu's Settings only opens it. It opens right beside the app, on the side with more room on the screen (left of an app towards the right, right of one towards the left), with its top lined up with the app's when the app is in the upper half of the screen and its bottom when in the lower half; it always stays on the screen. Every change applies at once and is stored as JSON in `%LOCALAPPDATA%\HCalc\settings.json`; an older file loads with defaults for anything it lacks.
+A settings window (⚙ / Ctrl+,), not modal, in the app's theme, its title bar included. ⚙ and Ctrl+, close it again when it is open, as do its own ✕ and Esc (there is no separate Close button); the tray menu's Settings only opens it. It opens right beside the app, on the side with more room on the screen (left of an app towards the right, right of one towards the left), as tall as the app, so top and bottom line up (if the screen edge moves it, its top stays in line with the app's in the upper half of the screen and its bottom in the lower half); it always stays on the screen. Every change applies at once and is stored as JSON in `%LOCALAPPDATA%\HCalc\settings.json`; an older file loads with defaults for anything it lacks.
 
 - **Appearance:** Theme (Dark / Light / Follow Windows; default Dark), Use Windows accent, custom accent (preset swatches and a hex box), Calculator size, Tape text size.
 - **Layout:** Tape side (Left / Right; default Left), When the tape is narrow (Show names / Show running totals / Entries only; default names; §5). Whether the tape is shown is remembered.
@@ -309,7 +309,7 @@ A settings window (⚙ / Ctrl+,), not modal, in the app's theme, its title bar i
 - **Window:** See-through when pinned (on/off, opacity), Close button minimizes to tray, Start with Windows.
 - **About:** version, link to the GitHub repo.
 
-Laid out like the Windows 11 Settings app: one row per setting, label left, control right; drop-downs for the choices, switches without On/Off text, WinUI's Compact density, fixed 14 px text that neither size setting changes. About 440×600 and scrolls.
+Laid out like the Windows 11 Settings app, but dense, as a tool panel: one row per setting, label left, control right; drop-downs for the choices, switches without On/Off text, WinUI's Compact density, 32 px rows, fixed 13 px text that neither size setting changes. 360 px wide, as tall as the app, and scrolls.
 
 ## 15. Project structure, testing, release
 

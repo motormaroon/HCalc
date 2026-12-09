@@ -9,17 +9,26 @@
     Title="HCalc settings">
 
     <!--
-        Laid out like the Settings app of Windows 11: one row per setting, the label on the
-        left and a small control on the right. WinUI's Compact density makes the controls
-        the mouse-and-keyboard size. The fonts are fixed: neither the calculator size nor
-        the tape text size changes this window (§6).
+        Laid out like the Settings app of Windows 11, but dense, as a tool panel beside the
+        calculator: one row per setting, the label on the left and a small control on the
+        right. WinUI's Compact density makes the controls the mouse-and-keyboard size, and
+        the text is 13 px. The fonts are fixed: neither the calculator size nor the tape text
+        size changes this window (§6). It opens as tall as the calculator and scrolls (§14).
+        There is no Close button: its ✕, ⚙ and Ctrl+, in the calculator, and Esc close it.
     -->
     <Grid x:Name="RootGrid" Background="{ThemeResource HcBackground}">
+        <Grid.KeyboardAccelerators>
+            <KeyboardAccelerator Key="Escape" Invoked="OnEscapeInvoked" />
+        </Grid.KeyboardAccelerators>
+
         <Grid.Resources>
             <ResourceDictionary>
                 <ResourceDictionary.MergedDictionaries>
                     <ResourceDictionary Source="ms-appx:///Microsoft.UI.Xaml/DensityStyles/Compact.xaml" />
                 </ResourceDictionary.MergedDictionaries>
+
+                <!-- the text of the controls themselves: drop-downs, boxes, buttons -->
+                <x:Double x:Key="ControlContentThemeFontSize">13</x:Double>
 
                 <!-- a row: a card with the label in the first column and the control in the second -->
                 <Style x:Key="RowCard" TargetType="Border">
@@ -27,31 +36,31 @@
                     <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
                     <Setter Property="BorderThickness" Value="1" />
                     <Setter Property="CornerRadius" Value="4" />
-                    <Setter Property="Padding" Value="12,6,12,6" />
-                    <Setter Property="MinHeight" Value="40" />
+                    <Setter Property="Padding" Value="10,2,10,2" />
+                    <Setter Property="MinHeight" Value="32" />
                 </Style>
                 <Style x:Key="RowLabel" TargetType="TextBlock">
-                    <Setter Property="FontSize" Value="14" />
+                    <Setter Property="FontSize" Value="13" />
                     <Setter Property="Foreground" Value="{ThemeResource HcText}" />
                     <Setter Property="VerticalAlignment" Value="Center" />
                     <Setter Property="TextWrapping" Value="Wrap" />
-                    <Setter Property="Margin" Value="0,0,12,0" />
+                    <Setter Property="Margin" Value="0,0,8,0" />
                 </Style>
                 <Style x:Key="SectionTitle" TargetType="TextBlock">
-                    <Setter Property="FontSize" Value="14" />
+                    <Setter Property="FontSize" Value="13" />
                     <Setter Property="FontWeight" Value="SemiBold" />
                     <Setter Property="Foreground" Value="{ThemeResource HcText}" />
-                    <Setter Property="Margin" Value="2,14,0,4" />
+                    <Setter Property="Margin" Value="2,10,0,3" />
                 </Style>
                 <Style x:Key="ValueText" TargetType="TextBlock">
                     <Setter Property="FontSize" Value="12" />
                     <Setter Property="Foreground" Value="{ThemeResource HcSecondaryText}" />
                     <Setter Property="VerticalAlignment" Value="Center" />
-                    <Setter Property="Width" Value="40" />
+                    <Setter Property="Width" Value="36" />
                     <Setter Property="TextAlignment" Value="Right" />
                 </Style>
                 <Style x:Key="RowCombo" TargetType="ComboBox" BasedOn="{StaticResource DefaultComboBoxStyle}">
-                    <Setter Property="Width" Value="180" />
+                    <Setter Property="Width" Value="150" />
                     <Setter Property="VerticalAlignment" Value="Center" />
                 </Style>
                 <!-- a switch with no On/Off text: the card's label says what it is -->
@@ -60,26 +69,21 @@
                     <Setter Property="OffContent" Value="" />
                     <Setter Property="MinWidth" Value="0" />
                     <!-- the switch keeps room for a header and its On/Off text: trim it to the card -->
-                    <Setter Property="Margin" Value="0,-6,-12,-6" />
+                    <Setter Property="Margin" Value="0,-8,-12,-8" />
                     <Setter Property="VerticalAlignment" Value="Center" />
                 </Style>
                 <Style x:Key="RowSlider" TargetType="Slider" BasedOn="{StaticResource DefaultSliderStyle}">
-                    <Setter Property="Width" Value="140" />
+                    <Setter Property="Width" Value="110" />
                     <Setter Property="VerticalAlignment" Value="Center" />
                 </Style>
             </ResourceDictionary>
         </Grid.Resources>
 
-        <Grid.RowDefinitions>
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
-
-        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" Padding="16,0,16,0">
-            <StackPanel Spacing="2" Padding="0,0,0,12">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="12,0,12,0">
+            <StackPanel Spacing="2" Padding="0,0,0,10">
 
                 <!-- Appearance (§14) -->
-                <TextBlock Text="Appearance" Style="{StaticResource SectionTitle}" Margin="2,10,0,4" />
+                <TextBlock Text="Appearance" Style="{StaticResource SectionTitle}" Margin="2,8,0,3" />
 
                 <Border Style="{StaticResource RowCard}">
                     <Grid>
@@ -108,7 +112,7 @@
                 </Border>
 
                 <Border Style="{StaticResource RowCard}">
-                    <StackPanel Spacing="6">
+                    <StackPanel Spacing="4" Padding="0,4,0,6">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -162,7 +166,7 @@
                         <TextBlock Style="{StaticResource RowLabel}">
                             <Run Text="Tape text size" />
                             <LineBreak />
-                            <Run Text="Ctrl + / Ctrl − / Ctrl 0" FontSize="12" Foreground="{ThemeResource HcSecondaryText}" />
+                            <Run Text="Ctrl + / Ctrl − / Ctrl 0" FontSize="11" Foreground="{ThemeResource HcSecondaryText}" />
                         </TextBlock>
                         <Slider
                             x:Name="TapeTextSlider"
@@ -288,7 +292,7 @@
                             <TextBlock Text="Folder" Style="{StaticResource RowLabel}" />
                             <TextBlock
                                 x:Name="TapesFolderText"
-                                FontSize="12"
+                                FontSize="11"
                                 Foreground="{ThemeResource HcSecondaryText}"
                                 TextTrimming="CharacterEllipsis" />
                         </StackPanel>
@@ -374,13 +378,5 @@
                 </Border>
             </StackPanel>
         </ScrollViewer>
-
-        <Border
-            Grid.Row="1"
-            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-            BorderThickness="0,1,0,0"
-            Padding="16,10,16,12">
-            <Button Content="Close" HorizontalAlignment="Right" MinWidth="80" Click="OnCloseClick" />
-        </Border>
     </Grid>
 </Window>

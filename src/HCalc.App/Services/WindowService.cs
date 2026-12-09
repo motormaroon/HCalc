@@ -453,9 +453,10 @@ public sealed class WindowService
     /// Puts another window right beside this one (§14), on the side with more room on the
     /// screen: left of a window towards the right of the screen, right of one towards the
     /// left. Its top lines up with this window's when this window sits in the upper half of
-    /// the screen, its bottom when in the lower half. It always stays on the screen. The
-    /// visible edges are lined up, not the window rectangles, which include the invisible
-    /// resize borders.
+    /// the screen, its bottom when in the lower half. It is made as tall as this window, so
+    /// both line up anyway, unless the screen edge moves it. It always stays on the screen.
+    /// The visible edges are lined up, not the window rectangles, which include the
+    /// invisible resize borders.
     /// Call it before the other window is shown (its borders are then estimated from this
     /// window's) and again after (its own borders are known then).
     /// </summary>
@@ -469,9 +470,11 @@ public sealed class WindowService
             insets = mine with { Top = 0 };
         }
 
+        // as tall as this window, measured by what is seen
         var size = other.Size;
         var width = size.Width - insets.Left - insets.Right;
-        var height = size.Height - insets.Top - insets.Bottom;
+        var height = me.Bottom - me.Top;
+        other.Resize(new SizeInt32(size.Width, height + insets.Top + insets.Bottom));
         var work = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Nearest).WorkArea;
 
         var roomLeft = me.Left - work.X;
