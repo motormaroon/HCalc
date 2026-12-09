@@ -46,8 +46,6 @@
             <x:Double x:Key="HcTapeHeaderButtonWidth">30</x:Double>
             <x:Double x:Key="HcTapeHeaderButtonHeight">26</x:Double>
             <x:Double x:Key="HcTapeOpWidth">22</x:Double>
-            <x:Double x:Key="HcTapeValueWidth">92</x:Double>
-            <x:Double x:Key="HcTapeTotalWidth">92</x:Double>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

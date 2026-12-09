@@ -1028,6 +1028,59 @@ public sealed partial class MainViewModel : ObservableObject
             line.ValuePad = "";
             line.TotalPad = "";
         }
+
+        FitColumnWidths();
+    }
+
+    /// <summary>The fewest characters a number column is wide: room to edit a short number.</summary>
+    private const int MinColumnChars = 6;
+
+    private double _valueCharWidth = 8;
+    private double _totalCharWidth = 7.4;
+
+    /// <summary>The width of the value column, as wide as the widest value on the tape (§7.5).</summary>
+    [ObservableProperty]
+    public partial double ValueColumnWidth { get; set; } = 92;
+
+    /// <summary>The width of the running total column, as wide as the widest running total.</summary>
+    [ObservableProperty]
+    public partial double TotalColumnWidth { get; set; } = 92;
+
+    /// <summary>
+    /// The width of one character of the tape's number font, in the value column and in the
+    /// smaller running total column: the view measures them at the tape text size.
+    /// </summary>
+    public void SetTapeCharWidths(double value, double total)
+    {
+        if (value <= 0 || total <= 0 || (value == _valueCharWidth && total == _totalCharWidth))
+        {
+            return;
+        }
+
+        _valueCharWidth = value;
+        _totalCharWidth = total;
+        FitColumnWidths();
+    }
+
+    /// <summary>
+    /// Makes the value and running total columns as wide as their widest number (§7.5), so
+    /// small amounts leave room for the names. The number font is monospaced: the widest
+    /// number is the one with the most characters, its alignment padding included. Half a
+    /// character more leaves room for a currency symbol drawn by another font.
+    /// </summary>
+    private void FitColumnWidths()
+    {
+        var readable = Lines.Where(l => !l.IsInvalid).ToList();
+        var valueChars = readable.Select(l => l.ValueText.Length + l.ValuePad.Length).DefaultIfEmpty(0).Max();
+        var totalChars = readable.Select(l => l.RunningTotalText.Length + l.TotalPad.Length).DefaultIfEmpty(0).Max();
+
+        ValueColumnWidth = Math.Ceiling((Math.Max(valueChars, MinColumnChars) + 0.5) * _valueCharWidth);
+        TotalColumnWidth = Math.Ceiling((Math.Max(totalChars, MinColumnChars) + 0.5) * _totalCharWidth);
+        foreach (var line in Lines)
+        {
+            line.ValueWidth = ValueColumnWidth;
+            line.TotalWidth = TotalColumnWidth;
+        }
     }
 
     private bool _uniformLeadingZeros = true;

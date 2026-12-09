@@ -29,6 +29,14 @@ public sealed partial class TapeLineViewModel : ObservableObject
     [ObservableProperty]
     public partial string TotalPad { get; set; } = "";
 
+    /// <summary>The width of the value column: as wide as the widest value on the tape (§7.5).</summary>
+    [ObservableProperty]
+    public partial double ValueWidth { get; set; } = 92;
+
+    /// <summary>The width of the running total column: as wide as the widest running total.</summary>
+    [ObservableProperty]
+    public partial double TotalWidth { get; set; } = 92;
+
     /// <summary>The value as formatted, before the column is aligned (ValueText is what is shown).</summary>
     public string RawValueText { get; set; } = "";
 

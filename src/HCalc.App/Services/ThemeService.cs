@@ -128,8 +128,6 @@ public sealed class ThemeService
         Size("HcTapeHeaderButtonWidth", 30, factor);
         Size("HcTapeHeaderButtonHeight", 26, factor);
         Size("HcTapeOpWidth", 22, factor);
-        Size("HcTapeValueWidth", 92, factor);
-        Size("HcTapeTotalWidth", 92, factor);
     }
 
     /// <summary>The element theme that belongs to a theme choice: what the roots are set to.</summary>

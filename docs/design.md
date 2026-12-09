@@ -162,7 +162,7 @@ Everything shown (running totals per line, `=` values, display) is **derived** f
 ### 7.5 Amounts on the tape
 
 - Each entry line shows its running total at the end of the line, in secondary text (still ≥ 7:1 contrast). `=` lines show their value in bold instead.
-- Amounts and running totals are **right-aligned with their decimal points in one column**, whatever the number of decimals, so the tape reads like a ledger. Lines that could not be read (§8.3) keep their raw text.
+- Amounts and running totals are **right-aligned with their decimal points in one column**, whatever the number of decimals, so the tape reads like a ledger. Each column is as wide as the widest number in it (at least 6 characters), so small amounts leave room for the names and a large one widens the column for the whole tape. Lines that could not be read (§8.3) keep their raw text.
 - **The ".00" button** in the tape header (shown only when some amount on the tape has decimals; remembered for every tape) makes amounts uniform: every amount in a column gets the column's most decimals (2 → 2.00 beside 4.84). With Settings → Numbers → **Pad whole digits with zeros** (default on), whole digits are also padded with zeros to the column's widest (045.00 beside 120.00).
   - Amounts and running totals are made uniform separately; `=` lines included.
   - Thousands separators group the padding zeros (₹0,045.00); the currency symbol and sign come first as usual (-₹045.00).

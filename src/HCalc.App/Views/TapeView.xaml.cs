@@ -54,10 +54,14 @@ public sealed partial class TapeView : UserControl
         var resources = Application.Current.Resources;
         double Size(string key) => resources[key] is double value ? value : 0;
 
+        // the number columns fit the numbers on the tape (§7.5): they need the width of one
+        // character of the number font at the tape text size
+        Vm.SetTapeCharWidths(CharWidth(Size("HcTapeLineFontSize")), CharWidth(Size("HcTapeSmallFontSize")));
+
         // the entry: operator, value and the name's left margin; the total: its gap and column
-        var entry = Size("HcTapeOpWidth") + Size("HcTapeValueWidth") + 8;
+        var entry = Size("HcTapeOpWidth") + Vm.ValueColumnWidth + 8;
         var minName = Size("HcTapeSmallFontSize") * 4.5;
-        var total = 10 + Size("HcTapeTotalWidth");
+        var total = 10 + Vm.TotalColumnWidth;
 
         Vm.ApplyTapeColumns(TapeColumns.For(TapeList.ActualWidth, entry, minName, total, _narrowTapeShows));
     }
@@ -86,8 +90,42 @@ public sealed partial class TapeView : UserControl
         };
     }
 
+    /// <summary>The width of one character of the tape's number font, which is monospaced.</summary>
+    private double CharWidth(double fontSize)
+    {
+        if (fontSize <= 0)
+        {
+            return 0;
+        }
+
+        if (_charWidths.TryGetValue(fontSize, out var known))
+        {
+            return known;
+        }
+
+        var probe = new TextBlock
+        {
+            Text = "0000000000",
+            FontSize = fontSize,
+            FontFamily = (Microsoft.UI.Xaml.Media.FontFamily)Resources["TapeNumberFont"],
+        };
+        probe.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+        var width = probe.DesiredSize.Width / 10;
+        _charWidths[fontSize] = width;
+        return width;
+    }
+
+    private readonly Dictionary<double, double> _charWidths = [];
+
     private void OnVmPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
+        // a wider or narrower number column changes what fits beside it
+        if (e.PropertyName is nameof(MainViewModel.ValueColumnWidth) or nameof(MainViewModel.TotalColumnWidth))
+        {
+            UpdateColumns();
+            return;
+        }
+
         if (e.PropertyName == nameof(MainViewModel.InputMode) && Vm?.InputMode == InputMode.DraftLabel)
         {
             FocusEditor(DraftTag);
