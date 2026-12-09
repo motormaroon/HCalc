@@ -17,7 +17,9 @@ saved automatically as a readable text file, so no history is ever lost.
 
 ## Screenshot
 
-The main window: the running tape on the left, the keypad on the right.
+The main window: the tape on the left, the keypad on the right. Each line has a note
+and its running total; the subtotals (bold, in blue) close their groups, and the
+last line is still being typed, waiting for its note.
 
 ![HCalc main window](docs/screenshot.png)
 
