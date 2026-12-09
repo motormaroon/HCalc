@@ -23,6 +23,7 @@
         <Grid.KeyboardAccelerators>
             <KeyboardAccelerator Key="T" Modifiers="Control" Invoked="OnPinAcceleratorInvoked" />
             <KeyboardAccelerator Key="F2" Invoked="OnRenameAcceleratorInvoked" />
+            <KeyboardAccelerator Key="F1" Invoked="OnHelpAcceleratorInvoked" />
             <KeyboardAccelerator Key="O" Modifiers="Control" Invoked="OnSavedTapesAcceleratorInvoked" />
             <KeyboardAccelerator Key="Tab" Modifiers="Control,Shift" Invoked="OnQuickSwitchAcceleratorInvoked" />
             <KeyboardAccelerator Key="Tab" Modifiers="Control" Invoked="OnQuickSwitchAcceleratorInvoked" />

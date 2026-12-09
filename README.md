@@ -23,6 +23,35 @@ typed, waiting for its note.
 
 ![HCalc main window](docs/screenshot.png)
 
+## Keyboard shortcuts
+
+Everything can be done from the keyboard. Press **F1** in HCalc to see this list
+in its settings.
+
+| Key | Action |
+|---|---|
+| `0–9`, `.` (and numpad) | Entry |
+| `+ - * /` (and numpad) | Operators |
+| Enter, `=` | Total |
+| Esc | C (new tape) |
+| Delete | CE |
+| Ctrl+Delete | Delete the open line, or else the last line |
+| Backspace | Delete last digit |
+| `%` | Percent |
+| F9 | ± |
+| Tab | Note of the line being typed (again: back to the amount) |
+| Ctrl+C / Ctrl+V | Copy result / paste numbers |
+| Ctrl+Z / Ctrl+Y | Undo / redo |
+| Ctrl+N | New tape (same as C) |
+| Ctrl+O | Saved tapes list |
+| F2 | Rename tape |
+| Ctrl+T | Pin / unpin |
+| Ctrl+L | Collapse / expand tape |
+| Ctrl+Tab | Quick switch tapes |
+| Ctrl + / Ctrl − / Ctrl 0 | Tape text size (bigger / smaller / 100 %) |
+| Ctrl+, | Settings (open / close) |
+| F1 | These shortcuts (in Settings) |
+
 ## Install
 
 Download `HCalc-Setup-<version>.exe` from the GitHub releases and run it.

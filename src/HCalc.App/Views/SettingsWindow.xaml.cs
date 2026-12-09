@@ -60,6 +60,7 @@ public sealed partial class SettingsWindow : Window
         }
 
         RootGrid.Loaded += OnLoaded;
+        FillShortcuts();
         var scale = DpiScale();
         AppWindow.Resize(new SizeInt32((int)Math.Round(BaseWidth * scale), (int)Math.Round(BaseHeight * scale)));
     }
@@ -430,6 +431,74 @@ public sealed partial class SettingsWindow : Window
         {
             // no file manager: nothing to do about it here
         }
+    }
+
+    /// <summary>The keyboard shortcuts of §11: the keys on the left, what they do on the right.</summary>
+    private void FillShortcuts()
+    {
+        var keyBrush = (Brush)Application.Current.Resources["HcText"];
+        var actionBrush = (Brush)Application.Current.Resources["HcSecondaryText"];
+        var row = 0;
+
+        foreach (var shortcut in KeyboardShortcuts.All)
+        {
+            ShortcutsGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+            var keys = new TextBlock
+            {
+                Text = shortcut.KeysText,
+                FontSize = 12,
+                FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+                Foreground = keyBrush,
+            };
+            var action = new TextBlock
+            {
+                Text = shortcut.Action,
+                FontSize = 12,
+                Foreground = actionBrush,
+                TextWrapping = TextWrapping.Wrap,
+            };
+
+            Grid.SetRow(keys, row);
+            Grid.SetRow(action, row);
+            Grid.SetColumn(action, 1);
+            ShortcutsGrid.Children.Add(keys);
+            ShortcutsGrid.Children.Add(action);
+            row++;
+        }
+    }
+
+    /// <summary>
+    /// Scrolls to the keyboard shortcuts (F1, here or in the calculator). A window that has just
+    /// opened scrolls once its content is laid out.
+    /// </summary>
+    public void ShowShortcuts()
+    {
+        void Scroll() => ShortcutsTitle.StartBringIntoView(new BringIntoViewOptions
+        {
+            VerticalAlignmentRatio = 0,
+            AnimationDesired = false,
+        });
+
+        if (ShortcutsTitle.IsLoaded)
+        {
+            Scroll();
+            return;
+        }
+
+        void OnTitleLoaded(object sender, RoutedEventArgs e)
+        {
+            ShortcutsTitle.Loaded -= OnTitleLoaded;
+            DispatcherQueue.TryEnqueue(Scroll);
+        }
+
+        ShortcutsTitle.Loaded += OnTitleLoaded;
+    }
+
+    private void OnHelpInvoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        ShowShortcuts();
     }
 
     /// <summary>Esc closes the window; every change is already applied and saved (§14).</summary>

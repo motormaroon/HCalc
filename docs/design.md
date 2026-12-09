@@ -275,7 +275,7 @@ Cycles through the most recently used tapes (up to 10), like Alt+Tab: hold Ctrl 
 | Enter, `=` | Total |
 | Esc | C (new tape) |
 | Delete | CE |
-| Ctrl+Delete | Delete the open line, or else the last line (§7.4) |
+| Ctrl+Delete | Delete the open line, or else the last line |
 | Backspace | Delete last digit |
 | `%` | Percent |
 | F9 | ± |
@@ -290,7 +290,9 @@ Cycles through the most recently used tapes (up to 10), like Alt+Tab: hold Ctrl 
 | Ctrl+Tab | Quick switch tapes |
 | Ctrl + / Ctrl − / Ctrl 0 | Tape text size (bigger / smaller / 100 %) |
 | Ctrl+, | Settings (open / close) |
+| F1 | These shortcuts (in Settings) |
 
+- The list above is `KeyboardShortcuts.All` in HCalc.Core: the settings window shows it (§14), F1 opens the settings at it, and the README carries the same table. A test checks that this table and the README's match it row for row.
 - The `,` key is ignored in entry (it is the thousands separator).
 - Clicked buttons and keys never keep the keyboard: Enter always means `=` and Tab always means "label", wherever the mouse last clicked.
 
@@ -318,6 +320,7 @@ A settings window (⚙ / Ctrl+,), not modal, in the app's theme, its title bar i
 - **Tapes:** Tapes folder (with Browse and Open folder buttons).
 - **Window:** See-through when pinned (on/off, opacity), Close button minimizes to tray, Start with Windows.
 - **About:** version, link to the GitHub repo.
+- **Keyboard shortcuts:** the list of §11, read-only, last in the window. F1 (in the calculator or here) opens the settings scrolled to it. Shortcuts cannot be changed: the set is small and follows the usual Windows keys.
 
 Laid out like the Windows 11 Settings app, but dense, as a tool panel: one row per setting, label left, control right; drop-downs for the choices, switches without On/Off text, WinUI's Compact density, 32 px rows, fixed 13 px text that neither size setting changes. 360 px wide, as tall as the app, and scrolls.
 

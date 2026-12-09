@@ -741,6 +741,14 @@ public sealed partial class MainWindow : Window
     /// <summary>Close takes the same way as Alt+F4: to the tray or out, as the settings say (§13).</summary>
     private void OnCloseClick(object sender, RoutedEventArgs e) => _windowService.SystemCommand(SystemCommandKind.Close);
 
+    /// <summary>F1: the settings window, open at the keyboard shortcuts (§11).</summary>
+    private void OnHelpAcceleratorInvoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        OpenSettings();
+        _settingsWindow?.ShowShortcuts();
+        args.Handled = true;
+    }
+
     private void OnSettingsAcceleratorInvoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
         ToggleSettings();

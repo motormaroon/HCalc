@@ -19,6 +19,7 @@
     <Grid x:Name="RootGrid" Background="{ThemeResource HcBackground}">
         <Grid.KeyboardAccelerators>
             <KeyboardAccelerator Key="Escape" Invoked="OnEscapeInvoked" />
+            <KeyboardAccelerator Key="F1" Invoked="OnHelpInvoked" />
         </Grid.KeyboardAccelerators>
 
         <Grid.Resources>
@@ -374,6 +375,19 @@
                             NavigateUri="https://github.com/motormaroon/HCalc"
                             ToolTipService.ToolTip="https://github.com/motormaroon/HCalc"
                             VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
+
+                <!-- Keyboard shortcuts (§11): the list of HCalc.Core, filled in by the code.
+                     F1 scrolls here. -->
+                <TextBlock x:Name="ShortcutsTitle" Text="Keyboard shortcuts" Style="{StaticResource SectionTitle}" />
+
+                <Border Style="{StaticResource RowCard}">
+                    <Grid x:Name="ShortcutsGrid" ColumnSpacing="10" RowSpacing="5" Padding="0,6,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
                     </Grid>
                 </Border>
             </StackPanel>
