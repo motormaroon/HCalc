@@ -1,0 +1,399 @@
+using System.Runtime.InteropServices;
+using HCalc.Core;
+using Microsoft.UI;
+using Microsoft.UI.Input;
+using Microsoft.UI.Windowing;
+using Microsoft.UI.Xaml;
+using Windows.Graphics;
+
+namespace HCalc.App.Services;
+
+/// <summary>
+/// Thin wrapper around the WinUI window: always-on-top, the custom title bar and the
+/// passthrough regions that keep title-bar buttons clickable inside the drag region.
+/// </summary>
+public sealed class WindowService
+{
+    private readonly Window _window;
+    private readonly List<FrameworkElement> _passthroughButtons = [];
+    private FrameworkElement? _dragRegion;
+    private double _lastScale = double.NaN;
+
+    public WindowService(Window window)
+    {
+        _window = window;
+        Hwnd = WinRT.Interop.WindowNative.GetWindowHandle(window);
+        WindowId = Microsoft.UI.Win32Interop.GetWindowIdFromWindow(Hwnd);
+        AppWindow = AppWindow.GetFromWindowId(WindowId);
+
+        AppWindow.Changed += OnAppWindowChanged;
+    }
+
+    /// <summary>The native window handle.</summary>
+    public IntPtr Hwnd { get; }
+
+    /// <summary>The WinUI window id (needed by <see cref="InputNonClientPointerSource"/>).</summary>
+    public WindowId WindowId { get; }
+
+    /// <summary>The WinUI <see cref="Microsoft.UI.Windowing.AppWindow"/>.</summary>
+    public AppWindow AppWindow { get; }
+
+    /// <summary>The window this service drives.</summary>
+    public Window Window => _window;
+
+    /// <summary>Raised whenever <see cref="IsPinned"/> changes.</summary>
+    public event EventHandler? PinChanged;
+
+    private bool _isPinned;
+
+    /// <summary>Whether the window floats above other windows (wraps <c>OverlappedPresenter.IsAlwaysOnTop</c>).</summary>
+    public bool IsPinned
+    {
+        get => _isPinned;
+        set
+        {
+            if (_isPinned == value)
+            {
+                return;
+            }
+
+            _isPinned = value;
+            ApplyAlwaysOnTop(value);
+            PinChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>
+    /// Turns always-on-top on or off. The presenter is fetched, changed and handed back to
+    /// the window, so the change is applied whether the presenter is a live object or a copy.
+    /// </summary>
+    private void ApplyAlwaysOnTop(bool value)
+    {
+        var presenter = AppWindow.Presenter as OverlappedPresenter;
+        if (presenter is null)
+        {
+            AppWindow.SetPresenter(AppWindowPresenterKind.Overlapped);
+            presenter = AppWindow.Presenter as OverlappedPresenter;
+        }
+
+        if (presenter is null)
+        {
+            return;
+        }
+
+        presenter.IsAlwaysOnTop = value;
+        AppWindow.SetPresenter(presenter);
+    }
+
+    /// <summary>Makes <paramref name="dragRegion"/> the window's drag region.</summary>
+    public void UseCustomTitleBar(UIElement dragRegion)
+    {
+        _dragRegion = dragRegion as FrameworkElement;
+        _window.ExtendsContentIntoTitleBar = true;
+        _window.SetTitleBar(dragRegion);
+    }
+
+    /// <summary>
+    /// Marks the given title-bar buttons as clickable: they are excluded from the caption
+    /// (drag) region and declared as passthrough regions, in physical pixels.
+    /// </summary>
+    public void SetPassthroughRegions(IEnumerable<FrameworkElement> buttons)
+    {
+        _passthroughButtons.Clear();
+        _passthroughButtons.AddRange(buttons);
+        ApplyPassthroughRegions();
+    }
+
+    /// <summary>Recomputes the passthrough/caption regions (call after a size, DPI or zoom change).</summary>
+    public void ApplyPassthroughRegions()
+    {
+        if (_passthroughButtons.Count == 0)
+        {
+            return;
+        }
+
+        var passthrough = new List<RectInt32>();
+        foreach (var button in _passthroughButtons)
+        {
+            var rect = GetPhysicalRect(button);
+            if (rect is not null)
+            {
+                passthrough.Add(rect.Value);
+            }
+        }
+
+        if (passthrough.Count == 0)
+        {
+            return;
+        }
+
+        var source = InputNonClientPointerSource.GetForWindowId(WindowId);
+        source.SetRegionRects(NonClientRegionKind.Passthrough, passthrough.ToArray());
+        source.SetRegionRects(NonClientRegionKind.Caption, GetCaptionRects(passthrough).ToArray());
+        _lastScale = CurrentScale();
+    }
+
+    /// <summary>The physical-pixel rect of <paramref name="element"/> relative to the window's top-left corner.</summary>
+    private RectInt32? GetPhysicalRect(FrameworkElement element)
+    {
+        if (element.XamlRoot is null || element.ActualWidth <= 0 || element.ActualHeight <= 0)
+        {
+            return null;
+        }
+
+        var origin = element.TransformToVisual(null).TransformPoint(new Windows.Foundation.Point(0, 0));
+        var scale = element.XamlRoot.RasterizationScale;
+
+        return new RectInt32(
+            (int)Math.Round(origin.X * scale),
+            (int)Math.Round(origin.Y * scale),
+            (int)Math.Round(element.ActualWidth * scale),
+            (int)Math.Round(element.ActualHeight * scale));
+    }
+
+    /// <summary>
+    /// The caption (drag) region: the title row, minus the columns occupied by the
+    /// passthrough buttons.
+    /// </summary>
+    private List<RectInt32> GetCaptionRects(List<RectInt32> passthrough)
+    {
+        var band = _dragRegion is null ? null : GetPhysicalRect(_dragRegion);
+        if (band is null)
+        {
+            return [];
+        }
+
+        var rects = new List<RectInt32>();
+        var ordered = passthrough.OrderBy(r => r.X).ToList();
+        var left = band.Value.X;
+        var right = band.Value.X + band.Value.Width;
+
+        var cursor = left;
+        foreach (var excluded in ordered)
+        {
+            if (excluded.X > cursor)
+            {
+                rects.Add(new RectInt32(cursor, band.Value.Y, excluded.X - cursor, band.Value.Height));
+            }
+
+            cursor = Math.Max(cursor, excluded.X + excluded.Width);
+        }
+
+        if (right > cursor)
+        {
+            rects.Add(new RectInt32(cursor, band.Value.Y, right - cursor, band.Value.Height));
+        }
+
+        return rects;
+    }
+
+    private void OnAppWindowChanged(AppWindow sender, AppWindowChangedEventArgs args)
+    {
+        // the last normal place and size: what is saved even when the window is minimized
+        // or maximized at the moment it closes
+        if ((args.DidPositionChange || args.DidSizeChange || args.DidPresenterChange) && IsNormalState())
+        {
+            _normalPlacement = CurrentPlacement();
+        }
+
+        if (args.DidSizeChange || CurrentScale() != _lastScale)
+        {
+            ApplyPassthroughRegions();
+        }
+    }
+
+    // ---- the place and the size of the window (Task 13) ----
+
+    /// <summary>The window width in effective pixels at 100 % zoom with the tape shown.</summary>
+    public const int ExpandedWidthAt100 = 900;
+
+    /// <summary>The window width in effective pixels at 100 % zoom with the tape hidden: the keypad.</summary>
+    public const int CollapsedWidthAt100 = 324;
+
+    /// <summary>The smallest expanded window in effective pixels at 100 % zoom: the tape stays readable.</summary>
+    public const int MinExpandedWidthAt100 = 640;
+
+    /// <summary>The smallest window height in effective pixels at 100 % zoom: the keypad stays usable.</summary>
+    public const int MinHeightAt100 = 420;
+
+    /// <summary>Raised when the tape changes sides.</summary>
+    public event EventHandler<TapeSide>? TapeSideChanged;
+
+    /// <summary>Raised when the tape is hidden or shown again.</summary>
+    public event EventHandler<bool>? CollapsedChanged;
+
+    private double _zoomFactor = 1.0;
+
+    /// <summary>Which side the tape sits on (§5).</summary>
+    public TapeSide TapeSide { get; private set; } = TapeSide.Left;
+
+    /// <summary>True while the tape is hidden and only the keypad is shown (§5).</summary>
+    public bool IsCollapsed { get; private set; }
+
+    /// <summary>
+    /// The window width in physical pixels with the tape shown: collapsing remembers it,
+    /// expanding gives it back. Seeded from the settings before the first collapse.
+    /// </summary>
+    public int ExpandedWidth { get; set; }
+
+    /// <summary>
+    /// The number of physical pixels for one effective pixel: the window counts physical
+    /// pixels, the layout effective ones.
+    /// </summary>
+    public double Scale
+    {
+        get
+        {
+            if (_window.Content is FrameworkElement root && root.XamlRoot is not null)
+            {
+                return root.XamlRoot.RasterizationScale;
+            }
+
+            // before the content is loaded the DPI of the monitor is the best guess
+            return GetDpiForWindow(Hwnd) / 96.0;
+        }
+    }
+
+    /// <summary>Moves the tape to the other side of the window (§5).</summary>
+    public void SetTapeSide(TapeSide side)
+    {
+        if (TapeSide == side)
+        {
+            return;
+        }
+
+        TapeSide = side;
+        TapeSideChanged?.Invoke(this, side);
+    }
+
+    /// <summary>
+    /// Hides or shows the tape (§5). Collapsing shrinks the window to the width of the keypad
+    /// and remembers the width it had; expanding gives that width back.
+    /// </summary>
+    public void SetCollapsed(bool collapsed)
+    {
+        if (IsCollapsed == collapsed)
+        {
+            return;
+        }
+
+        IsCollapsed = collapsed;
+        var height = AppWindow.Size.Height;
+
+        if (collapsed)
+        {
+            var collapsedWidth = Physical(CollapsedWidthAt100);
+            if (AppWindow.Size.Width > collapsedWidth)
+            {
+                ExpandedWidth = AppWindow.Size.Width;
+            }
+
+            ApplyMinimumSize();
+            AppWindow.Resize(new SizeInt32(collapsedWidth, height));
+        }
+        else
+        {
+            var remembered = ExpandedWidth > 0 ? ExpandedWidth : Physical(ExpandedWidthAt100);
+            var width = Math.Max(remembered, Physical(MinExpandedWidthAt100));
+            ApplyMinimumSize();
+            AppWindow.Resize(new SizeInt32(width, height));
+        }
+
+        CollapsedChanged?.Invoke(this, collapsed);
+    }
+
+    /// <summary>
+    /// Where the window is and how big it is (physical pixels). A minimized or maximized
+    /// window gives its last normal place and size: Windows reports a minimized window at
+    /// -32000, -32000 the size of its title bar, which is no place to come back to.
+    /// </summary>
+    public WindowPlacement SavePlacement()
+    {
+        if (IsNormalState())
+        {
+            _normalPlacement = CurrentPlacement();
+        }
+
+        return _normalPlacement ?? CurrentPlacement();
+    }
+
+    /// <summary>The last place and size the window had while it was neither minimized nor maximized.</summary>
+    private WindowPlacement? _normalPlacement;
+
+    private WindowPlacement CurrentPlacement()
+    {
+        var position = AppWindow.Position;
+        var size = AppWindow.Size;
+        return new WindowPlacement(position.X, position.Y, size.Width, size.Height);
+    }
+
+    /// <summary>True when the window is shown as a normal window: not minimized, not maximized.</summary>
+    private bool IsNormalState()
+        => AppWindow.Presenter is not OverlappedPresenter presenter
+            || presenter.State == OverlappedPresenterState.Restored;
+
+    /// <summary>
+    /// Puts the window back where it was (§5). A window that is no longer on a screen comes
+    /// back on the nearest one, and it never hangs over the edge of the work area: the whole
+    /// title bar stays reachable. A window larger than the work area is shrunk to fit.
+    /// </summary>
+    public void RestorePlacement(WindowPlacement? placement)
+    {
+        if (placement is null || !placement.IsUsable)
+        {
+            return;
+        }
+
+        var wanted = new RectInt32(placement.X, placement.Y, placement.Width, placement.Height);
+        var display = DisplayArea.GetFromRect(wanted, DisplayAreaFallback.Nearest);
+        var work = display.WorkArea;
+
+        var width = Math.Min(placement.Width, work.Width);
+        var height = Math.Min(placement.Height, work.Height);
+        var x = Math.Clamp(placement.X, work.X, work.X + work.Width - width);
+        var y = Math.Clamp(placement.Y, work.Y, work.Y + work.Height - height);
+
+        AppWindow.MoveAndResize(new RectInt32(x, y, width, height));
+    }
+
+    /// <summary>
+    /// The smallest the window may be, scaled with the zoom so the keypad stays legible at
+    /// 200 % (§5). In physical pixels, as the presenter counts them.
+    /// </summary>
+    public void SetMinimumSize(int zoomPercent)
+    {
+        _zoomFactor = Math.Clamp(zoomPercent, 80, 200) / 100.0;
+        ApplyMinimumSize();
+    }
+
+    /// <summary>A size in effective pixels at 100 % zoom as physical pixels at the current zoom.</summary>
+    private int Physical(double effectiveAt100) => (int)Math.Round(effectiveAt100 * _zoomFactor * Scale);
+
+    /// <summary>
+    /// Writes the minimum sizes to the presenter. The minimum width follows the collapse
+    /// state: the collapsed window is as narrow as the keypad.
+    /// </summary>
+    private void ApplyMinimumSize()
+    {
+        var presenter = AppWindow.Presenter as OverlappedPresenter;
+        if (presenter is null)
+        {
+            AppWindow.SetPresenter(AppWindowPresenterKind.Overlapped);
+            presenter = AppWindow.Presenter as OverlappedPresenter;
+        }
+
+        if (presenter is null)
+        {
+            return;
+        }
+
+        presenter.PreferredMinimumWidth = Physical(IsCollapsed ? CollapsedWidthAt100 : MinExpandedWidthAt100);
+        presenter.PreferredMinimumHeight = Physical(MinHeightAt100);
+        AppWindow.SetPresenter(presenter);
+    }
+
+    private double CurrentScale() => Scale;
+
+    [DllImport("user32.dll")]
+    private static extern uint GetDpiForWindow(IntPtr hwnd);
+}

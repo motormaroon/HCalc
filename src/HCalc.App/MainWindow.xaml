@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Window
+    x:Class="HCalc.App.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="using:HCalc.App"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:views="using:HCalc.App.Views"
+    mc:Ignorable="d"
+    Title="HCalc">
+
+    <Grid
+        x:Name="RootGrid"
+        Background="{ThemeResource HcBackground}"
+        IsTabStop="True"
+        KeyDown="OnRootKeyDown"
+        KeyUp="OnRootKeyUp">
+
+        <!--
+            The shortcuts that never fight with text editing (§11).
+        -->
+        <Grid.KeyboardAccelerators>
+            <KeyboardAccelerator Key="T" Modifiers="Control" Invoked="OnPinAcceleratorInvoked" />
+            <KeyboardAccelerator Key="F2" Invoked="OnRenameAcceleratorInvoked" />
+            <KeyboardAccelerator Key="O" Modifiers="Control" Invoked="OnSavedTapesAcceleratorInvoked" />
+            <KeyboardAccelerator Key="Tab" Modifiers="Control,Shift" Invoked="OnQuickSwitchAcceleratorInvoked" />
+            <KeyboardAccelerator Key="Tab" Modifiers="Control" Invoked="OnQuickSwitchAcceleratorInvoked" />
+            <KeyboardAccelerator Key="L" Modifiers="Control" Invoked="OnCollapseAcceleratorInvoked" />
+            <!--
+                Separator is the comma of the numpad. The comma, plus and minus of the main
+                keyboard (OEM keys 188, 187, 189) have no VirtualKey name, and XAML cannot parse
+                a number here (it throws at startup): MainWindow adds those three in code.
+            -->
+            <KeyboardAccelerator Key="Separator" Modifiers="Control" Invoked="OnSettingsAcceleratorInvoked" />
+            <!-- The tape text size (§11): the plus and the minus of the numpad. -->
+            <KeyboardAccelerator Key="Add" Modifiers="Control" Invoked="OnZoomInAcceleratorInvoked" />
+            <KeyboardAccelerator Key="Subtract" Modifiers="Control" Invoked="OnZoomOutAcceleratorInvoked" />
+            <KeyboardAccelerator Key="Number0" Modifiers="Control" Invoked="OnZoomResetAcceleratorInvoked" />
+            <KeyboardAccelerator Key="NumberPad0" Modifiers="Control" Invoked="OnZoomResetAcceleratorInvoked" />
+        </Grid.KeyboardAccelerators>
+
+        <Grid.Resources>
+            <!--
+                Clicked buttons never keep the keyboard: Enter is "=" and Tab is "label" (§11), and a
+                focused button would take them instead (Enter would press it again).
+            -->
+            <Style TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+                <Setter Property="IsTabStop" Value="False" />
+                <Setter Property="AllowFocusOnInteraction" Value="False" />
+            </Style>
+        </Grid.Resources>
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Custom title bar: this row is the window drag region. -->
+        <Grid x:Name="TitleRow" Grid.Row="0" Height="32" Background="Transparent">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBlock
+                x:Name="TitleText"
+                Grid.Column="0"
+                Text="HCalc"
+                Foreground="{ThemeResource HcText}"
+                FontSize="12"
+                VerticalAlignment="Center"
+                Margin="12,0,0,0" />
+
+            <Button
+                x:Name="PinButton"
+                Grid.Column="2"
+                FontSize="14"
+                Width="36"
+                Height="26"
+                Background="Transparent"
+                Foreground="{ThemeResource HcSecondaryText}"
+                BorderThickness="0"
+                VerticalAlignment="Center"
+                ToolTipService.ToolTip="Pin on top (Ctrl+T)"
+                Click="OnPinClick">
+                <!--
+                    A Segoe Fluent glyph, not the 📌 emoji: an emoji keeps its own colours, so
+                    the button's colour could not show the state. Outline = not pinned,
+                    filled in the accent = pinned (UpdatePinButton).
+                -->
+                <FontIcon x:Name="PinIcon" FontFamily="{StaticResource SymbolThemeFontFamily}" FontSize="14" Glyph="&#xE718;" />
+            </Button>
+
+            <Button
+                x:Name="SwapButton"
+                Grid.Column="3"
+                Content="⇄"
+                FontSize="14"
+                Width="36"
+                Height="26"
+                Background="Transparent"
+                Foreground="{ThemeResource HcSecondaryText}"
+                BorderThickness="0"
+                VerticalAlignment="Center"
+                ToolTipService.ToolTip="Swap sides"
+                Click="OnSwapClick" />
+
+            <Button
+                x:Name="CollapseButton"
+                Grid.Column="4"
+                Content="◧"
+                FontSize="14"
+                Width="36"
+                Height="26"
+                Background="Transparent"
+                Foreground="{ThemeResource HcSecondaryText}"
+                BorderThickness="0"
+                VerticalAlignment="Center"
+                ToolTipService.ToolTip="Collapse tape (Ctrl+L)"
+                Click="OnCollapseClick" />
+
+            <Button
+                x:Name="SettingsButton"
+                Grid.Column="5"
+                Content="⚙"
+                FontSize="14"
+                Width="36"
+                Height="26"
+                Background="Transparent"
+                Foreground="{ThemeResource HcSecondaryText}"
+                BorderThickness="0"
+                VerticalAlignment="Center"
+                ToolTipService.ToolTip="Settings (Ctrl+,)"
+                Click="OnSettingsClick" />
+        </Grid>
+
+        <Grid Grid.Row="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- A message about the tapes: recovered copies, a folder that cannot be written (§8.1). -->
+            <InfoBar
+                x:Name="BannerBar"
+                Grid.Row="0"
+                IsOpen="False"
+                Severity="Informational"
+                Margin="14,0,14,6" />
+
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Border
+                    x:Name="TapeBorder"
+                    Grid.Column="0"
+                    BorderBrush="{ThemeResource HcBorder}"
+                    BorderThickness="0,0,1,0">
+                    <Grid>
+                        <views:TapeView x:Name="TapePanel" />
+
+                        <!-- The list of the saved tapes (§8.5) lies over the tape while it is open. -->
+                        <Border
+                            x:Name="SavedTapesOverlay"
+                            Visibility="Collapsed"
+                            Background="{ThemeResource HcBackground}">
+                            <views:SavedTapesPanel x:Name="SavedTapes" />
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <views:KeypadView
+                    x:Name="KeypadPanel"
+                    Grid.Column="1"
+                    Width="{ThemeResource HcKeypadWidth}" />
+            </Grid>
+        </Grid>
+
+        <!-- The quick switch: the tapes that were used last (§8.6). -->
+        <Border
+            x:Name="QuickSwitchOverlay"
+            Grid.RowSpan="2"
+            Visibility="Collapsed"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Background="{ThemeResource HcBackground}"
+            BorderBrush="{ThemeResource HcBorder}"
+            BorderThickness="1"
+            Padding="8"
+            MinWidth="280"
+            MaxWidth="360">
+            <ListView
+                x:Name="QuickSwitchList"
+                SelectionMode="Single"
+                IsItemClickEnabled="False"
+                Background="Transparent"
+                BorderThickness="0"
+                FontSize="13"
+                MaxHeight="240" />
+        </Border>
+
+        <!-- The message that shows for a moment after a copy (§10). -->
+        <Border
+            x:Name="CopyNotice"
+            Grid.RowSpan="2"
+            Visibility="Collapsed"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Bottom"
+            Margin="0,0,0,24"
+            Padding="14,8"
+            Background="{ThemeResource HcKey}"
+            BorderBrush="{ThemeResource HcBorder}"
+            BorderThickness="1"
+            CornerRadius="4">
+            <TextBlock
+                Text="Copied"
+                Foreground="{ThemeResource HcText}"
+                FontSize="12" />
+        </Border>
+    </Grid>
+</Window>
