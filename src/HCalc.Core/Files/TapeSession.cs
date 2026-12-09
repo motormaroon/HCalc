@@ -137,7 +137,7 @@ public sealed class TapeSession
 
     /// <summary>
     /// Goes back to a tape that was open earlier in this run, as it was left: Undo after C
-    /// (2026-12-08 undo and redo design).
+    /// (§7.4).
     /// </summary>
     public void Resume(TapeDocument document) => _current = document;
 

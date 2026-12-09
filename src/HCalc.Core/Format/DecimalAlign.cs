@@ -1,7 +1,7 @@
 namespace HCalc.Core;
 
 /// <summary>
-/// Lines up the decimal points of a column of numbers (2026-12-08 tape alignment): the
+/// Lines up the decimal points of a column of numbers (§7.5): the
 /// column is right-aligned in a monospaced font, and every number is padded on the right so
 /// its point (or, without one, its units digit) sits where the others' do. Amounts read
 /// down the column like a ledger: rupees under rupees, paise under paise.

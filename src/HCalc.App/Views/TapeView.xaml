@@ -131,7 +131,7 @@
                 ToolTipService.ToolTip="Saved tapes (Ctrl+O)"
                 Click="OnSavedTapesClick" />
 
-            <!-- ".00": every amount with the same decimals (2026-12-08 uniform amounts design).
+            <!-- ".00": every amount with the same decimals (§7.5).
                  Shown only when some amount has decimals; filled with the accent while on. -->
             <ToggleButton
                 Grid.Column="1"
@@ -345,7 +345,7 @@
                 HorizontalAlignment="Right"
                 VerticalAlignment="Center" />
 
-            <!-- Undo and redo (2026-12-08 undo and redo design): Undo after C brings the
+            <!-- Undo and redo (§7.4): Undo after C brings the
                  tape back. Greyed out when there is nothing to step. -->
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="4">
                 <Button

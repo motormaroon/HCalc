@@ -12,7 +12,7 @@
         Laid out like the Settings app of Windows 11: one row per setting, the label on the
         left and a small control on the right. WinUI's Compact density makes the controls
         the mouse-and-keyboard size. The fonts are fixed: neither the calculator size nor
-        the tape text size changes this window (2026-12-08 text sizes design).
+        the tape text size changes this window (§6).
     -->
     <Grid x:Name="RootGrid" Background="{ThemeResource HcBackground}">
         <Grid.Resources>
@@ -330,7 +330,7 @@
                     </Grid>
                 </Border>
 
-                <!-- the ✕ hides the window when on; the second writes the Windows startup entry (Task 14) -->
+                <!-- the ✕ hides the window when on; the second writes the Windows startup entry (§13) -->
                 <Border Style="{StaticResource RowCard}">
                     <Grid>
                         <Grid.ColumnDefinitions>

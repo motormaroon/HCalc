@@ -83,7 +83,7 @@ public sealed partial class TapeLineViewModel : ObservableObject
     [ObservableProperty]
     public partial bool EditHasError { get; set; }
 
-    /// <summary>True when a narrow tape hides the name column (2026-12-08 narrow tape design).</summary>
+    /// <summary>True when a narrow tape hides the name column (§5).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowName))]
     public partial bool HideName { get; set; }

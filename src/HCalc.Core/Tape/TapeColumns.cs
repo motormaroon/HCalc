@@ -13,7 +13,7 @@ public enum NarrowTapeShows
     EntriesOnly,
 }
 
-/// <summary>Which of the optional columns of a tape line are shown (2026-12-08 narrow tape design).</summary>
+/// <summary>Which of the optional columns of a tape line are shown (§5).</summary>
 public readonly record struct TapeColumns(bool ShowName, bool ShowTotal)
 {
     /// <summary>All three columns.</summary>

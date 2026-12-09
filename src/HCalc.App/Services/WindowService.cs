@@ -202,7 +202,7 @@ public sealed class WindowService
         }
     }
 
-    // ---- the place and the size of the window (Task 13) ----
+    // ---- the place and the size of the window (§5) ----
 
     /// <summary>The window width in effective pixels at 100 % zoom with the tape shown.</summary>
     public const int ExpandedWidthAt100 = 900;

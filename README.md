@@ -68,6 +68,7 @@ src/HCalc.App/          WinUI 3 shell over HCalc.Core
 tests/HCalc.Core.Tests/ xUnit tests for HCalc.Core
 installer/HCalc.iss     Inno Setup script
 build/release.ps1       release script
+docs/design.md          how HCalc behaves and why; the code cites its sections as §8.4
 ```
 
 ## Where data lives

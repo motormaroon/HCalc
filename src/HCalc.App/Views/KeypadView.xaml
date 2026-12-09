@@ -200,7 +200,7 @@
             <Button Grid.Row="5" Grid.Column="1" Content="00" Style="{StaticResource KeyButtonStyle}" Command="{Binding KeyCommand}" CommandParameter="00" Click="OnKeyClick" />
 
             <!--
-                The currency key (2026-12-08 currency design): a click shows the amounts as money
+                The currency key (§5): a click shows the amounts as money
                 or plain; press and hold (or right-click) picks the currency. The symbol and its
                 colour are set from code (ShowCurrency).
             -->

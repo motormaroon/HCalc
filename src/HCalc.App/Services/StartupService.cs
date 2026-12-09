@@ -3,7 +3,7 @@ using Microsoft.Win32;
 namespace HCalc.App.Services;
 
 /// <summary>
-/// HCalc in the list of the programs Windows starts (Task 14). The registry is the
+/// HCalc in the list of the programs Windows starts (§13). The registry is the
 /// truth: the setting in the settings file is only a copy of it.
 /// </summary>
 public static class StartupService

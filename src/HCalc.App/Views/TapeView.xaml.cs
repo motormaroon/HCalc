@@ -41,8 +41,8 @@ public sealed partial class TapeView : UserControl
     private NarrowTapeShows _narrowTapeShows = NarrowTapeShows.Names;
 
     /// <summary>
-    /// Works out which columns fit the tape's width and hands them to the view model (2026-12-08
-    /// narrow tape design). Called when the width, the tape text size or the setting changes.
+    /// Works out which columns fit the tape's width and hands them to the view model (§5).
+    /// Called when the width, the tape text size or the setting changes.
     /// </summary>
     public void UpdateColumns()
     {

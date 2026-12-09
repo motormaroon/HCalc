@@ -22,7 +22,7 @@ public sealed partial class SettingsWindow : Window
     /// <summary>The height of the window in effective pixels; the content scrolls past it.</summary>
     private const int BaseHeight = 600;
 
-    /// <summary>The preset accents the owner can pick (§16, the builder's palette).</summary>
+    /// <summary>The preset accents the owner can pick (§6).</summary>
     private static readonly string[] PresetAccents =
     [
         "#4CC2FF",

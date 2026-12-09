@@ -8,7 +8,7 @@ using Microsoft.UI.Xaml.Media.Imaging;
 namespace HCalc.App.Services;
 
 /// <summary>
-/// The icon of HCalc in the tray (Task 14). It is there as long as the app runs, also
+/// The icon of HCalc in the tray (§13). It is there as long as the app runs, also
 /// when the window is hidden. The menu of the icon holds the actions that make sense
 /// without the window.
 /// </summary>

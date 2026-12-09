@@ -26,7 +26,7 @@ public enum Currency
 
 /// <summary>
 /// How numbers are shown: thousands separators, decimal places and, when on, a currency
-/// symbol in front (2026-12-08 currency design). The symbol is for showing only: copies and
+/// symbol in front (§9). The symbol is for showing only: copies and
 /// tape files stay plain numbers.
 /// </summary>
 public sealed record NumberDisplay(

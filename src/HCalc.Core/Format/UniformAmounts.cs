@@ -1,7 +1,7 @@
 namespace HCalc.Core;
 
 /// <summary>
-/// Shows a column of amounts in one shape (2026-12-08 uniform amounts design): every amount
+/// Shows a column of amounts in one shape (§7.5): every amount
 /// gets the column's most decimals (2 → 2.00 beside 4.84) and, when asked, its whole digits
 /// padded with zeros to the column's widest (045.00 beside 120.00). For showing only.
 /// </summary>

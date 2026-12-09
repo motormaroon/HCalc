@@ -150,7 +150,7 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>The columns the tape lines show; the tape view works them out from its width.</summary>
     private TapeColumns _columns = TapeColumns.All;
 
-    /// <summary>Shows or hides the name and running total columns of every line (2026-12-08 narrow tape design).</summary>
+    /// <summary>Shows or hides the name and running total columns of every line (§5).</summary>
     public void ApplyTapeColumns(TapeColumns columns)
     {
         if (columns == _columns)
@@ -515,7 +515,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     /// <summary>
     /// Steps back one action. With nothing left to undo on this tape, goes back to the tape
-    /// C ended, as it was left (2026-12-08 undo and redo design).
+    /// C ended, as it was left (§7.4).
     /// </summary>
     public void Undo()
     {
@@ -996,14 +996,14 @@ public sealed partial class MainViewModel : ObservableObject
 
     /// <summary>
     /// Right-aligns the values and the running totals with their decimal points in one
-    /// column (2026-12-08 tape alignment): the amounts read down the tape like a ledger.
+    /// column (§7.5): the amounts read down the tape like a ledger.
     /// A line that could not be read keeps its raw text.
     /// </summary>
     private void AlignColumns()
     {
         HasDecimals = Uniform.HasDecimals(Lines.SelectMany(l => new[] { l.Amount, l.TotalAmount }), _numbers);
 
-        // the ".00" button (2026-12-08 uniform amounts): the amounts of each column in one
+        // the ".00" button (§7.5): the amounts of each column in one
         // shape; the draft, percents and errors keep their own text (their Amount is null)
         var uniform = UniformAmounts && HasDecimals;
         var values = uniform ? Uniform.Format([.. Lines.Select(l => l.Amount)], _numbers, _uniformLeadingZeros) : null;
@@ -1032,7 +1032,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     private bool _uniformLeadingZeros = true;
 
-    /// <summary>Whether the ".00" button shows the amounts uniform (2026-12-08 uniform amounts design).</summary>
+    /// <summary>Whether the ".00" button shows the amounts uniform (§7.5).</summary>
     [ObservableProperty]
     public partial bool UniformAmounts { get; set; }
 

@@ -9,7 +9,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\HCalc.ico</ApplicationIcon>
 
-    <!-- The app has its own entry point: the single instance needs it (Task 14). -->
+    <!-- The app has its own entry point: the single instance needs it (§13). -->
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
 
     <!-- Unpackaged, self-contained: runs from a folder with no runtime installs. -->

@@ -7,7 +7,7 @@ namespace HCalc.App;
 /// <summary>
 /// The entry point of the app. It is written by hand because the app has to know whether
 /// it is the first copy: a second copy hands its start over to the first one and leaves
-/// (Task 14).
+/// (§13).
 /// </summary>
 public static class Program
 {

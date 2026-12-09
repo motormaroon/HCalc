@@ -1,104 +1,108 @@
 # HCalc — Design
 
-**Date:** 2026-12-07
-**Status:** Reviewed, awaiting the owner's approval
+How HCalc behaves and why. The code refers to this document by section number (`§8.4`).
+When behaviour changes, change this document with it.
 
 ## 1. What it is, and why
 
 HCalc is a small, simple Windows 11 calculator with a **running tape** beside the keypad. Every step of a calculation is written to the tape. Tapes can be named, labeled line by line, edited, saved and reopened, and their result copied in one action.
 
-It is for one person (the owner) to keep **pinned on top** while working from other files: reading numbers off documents and adding them up, then keeping the calculation as a record. Existing tape calculators (CalcTape, DeskCalc, ExpressCalc) were tried and not liked; they are too heavy, lock basics like always-on-top behind paid tiers, or store tapes in their own formats. HCalc is a toy-sized project shaped to its owner's habits, and will be iterated on as it is used.
+It is for one person to keep **pinned on top** while working from other files: reading numbers off documents and adding them up, then keeping the calculation as a record. Most of those numbers are money. Existing tape calculators were too heavy, locked basics like always-on-top behind paid tiers, or stored tapes in their own formats.
 
-Distribution is a public GitHub repo with release builds, so the owner can reinstall it on any machine. There is no Store listing and no other audience.
+Release builds go on GitHub so it can be reinstalled on any machine. There is no Store listing.
 
 ### Success looks like
 
 - It replaces the built-in Windows Calculator for everyday sums.
 - No calculation is ever lost: every tape is saved automatically as a readable text file.
-- Reading it is effortless in both themes: high contrast, no gray-on-gray.
+- Reading it is effortless in both themes: high contrast, no gray-on-gray, amounts that read down the tape like a ledger.
 
 ## 2. Goals, non-goals, anti-goals
 
 **Goals**
-- Basic calculator: `+ − × ÷`, `=`, `%`, `±`, `C`, `CE`, backspace, decimal point. Full keyboard operation.
+- Basic calculator: `+ − × ÷`, `=`, `%`, `±`, `C`, `CE`, backspace, decimal point, `00`. Full keyboard operation.
 - Running tape that records every step, with an optional text label on each line.
 - Edit any earlier line (number, operator, label), insert and delete lines; everything below recalculates.
 - Each tape auto-saved as a `.txt` file in a user-chosen folder; reopen, rename, copy results.
 - Compact window that can be pinned on top, with a collapsible tape panel and swappable sides.
-- Windows 11 native look (WinUI 3), dark by default, user-selectable accent color and text size.
+- Windows 11 native look (WinUI 3), dark by default, user-selectable accent color and sizes.
 - Installer with Start menu and desktop shortcuts; optional close-to-tray.
 
-**Non-goals (v1)**
+**Non-goals**
 - Scientific, programmer, date or unit-conversion functions. Memory keys (`M+`, `MR`…). Parentheses or operator precedence.
-- Global hotkey (explicitly declined; may come later).
+- A global hotkey.
 - Multiple tapes open side by side; tabs.
 - Excel export, printing, PDF.
-- Sync, accounts, cloud. (The tape folder can live in OneDrive if the owner wants that.)
+- Sync, accounts, cloud. (The tape folder can live in OneDrive.)
 - Microsoft Store / MSIX packaging, code signing.
-- Localization: English UI; numbers use `.` decimal and `,` thousands separator regardless of system locale (the owner's habit; see §11).
+- Localization: English UI; numbers use `.` decimal and `,` thousands separator regardless of system locale (§11).
 
 **Anti-goals** — it fails if any of these happen, even if it technically works:
-- **A tape is lost or corrupted**, by a crash, a rename, a bad parse, or an external edit.
+- **A tape is lost or corrupted**, by a crash, a rename, a bad parse, an external edit, or a stray key.
 - **Text is hard to read**: gray text on gray background, low-contrast "subtle" UI.
-- **It grows clutter**: features that make the default window busier than the mockup.
+- **It grows clutter**: features that make the default window busier.
 - **It's slow to start or sluggish to type into.**
 
 ## 3. Constraints
 
-- Windows 11, x64. The dev machine has the .NET 10 SDK and Inno Setup installed.
-- **WinUI 3** (Windows App SDK, current stable) on **.NET 10**, C#.
+- Windows 11, x64.
+- **WinUI 3** (Windows App SDK) on **.NET 10**, C#.
 - **Unpackaged and self-contained** (`WindowsPackageType=None`, `WindowsAppSDKSelfContained=true`, `SelfContained=true`): runs from a folder with no runtime installs.
 - All arithmetic uses `System.Decimal` (never `double`), so `0.1 + 0.2 = 0.3`.
 - No network access, no telemetry.
 
-## 4. Approaches considered
+## 4. Platform
 
-| Approach | Trade-offs | Verdict |
-|---|---|---|
-| **WinUI 3, unpackaged** | Genuinely native Windows 11 look and controls. Larger output (~60–80 MB), rougher tooling, no built-in window opacity or tray icon (both solvable). | **Chosen.** The owner picked the native style, and unpackaged + Inno Setup removes WinUI's main pain (MSIX packaging). |
-| WPF on .NET 10 with the Fluent theme | Simplest to build; window opacity and topmost trivial; tiny single `.exe`. Looks close to, not exactly like, Windows 11. | Initially recommended; dropped once distribution was settled as personal GitHub releases. |
-| Electron | Easiest styling; 100+ MB and hundreds of MB of RAM for an always-open calculator; not native. | Rejected. |
+WinUI 3 gives the genuine Windows 11 look and controls. Its costs are a large output (~60–80 MB), no built-in window opacity or tray icon (both solved: §12, §13), and MSIX packaging, which HCalc avoids by running unpackaged with an Inno Setup installer (§15). WPF would have been simpler but only looks close to Windows 11; Electron is far too heavy for an always-open calculator.
 
 ## 5. The window
 
-Visual reference: the mockup "B — Windows 11 native" (`.superpowers/brainstorm/…/visual-style.html`, local only).
-
 ```
 ┌──────────────────────────────────────────────────────┐
-│ HCalc                                    📌  ⇄  ◧  ⚙ │  custom title bar (+ min/close)
+│ HCalc                                    📌  ⇄  ◧  ⚙ │  custom title bar (+ min/max/close)
 ├──────────────────────────────┬───────────────────────┤
-│ March bills       [✎][⧉][☰] │             610.50 +   │  ← expression line
+│ March bills   [.00][✎][⧉][☰]│             610.50 +   │  ← expression line
 │      120.00  Rent share  120.00│                 52   │  ← display
 │ +     45.00  Lunch       165.00│ [C ][CE][⌫ ][÷ ]      │
 │ +     38.50  Electricity 203.50│ [7 ][8 ][9 ][× ]      │
 │ =    203.50                  │ [4 ][5 ][6 ][− ]      │
 │ ×      3     3 months        │ [1 ][2 ][3 ][+ ]      │
 │ =    610.50                  │ [% ][0 ][. ][= ]      │
-│ +     52     Internet  ▏     │ [± ]                  │
-│ 8 lines              Saved ✓ │                       │
+│ +     52     Internet  ▏     │ [± ][00][₹ ]          │
+│ 6 lines      ↶ ↷     Saved ✓ │                       │
 └──────────────────────────────┴───────────────────────┘
 ```
 
-- **Title bar** (custom, `ExtendsContentIntoTitleBar`): app name; **Pin** (toggle always-on-top), **Swap sides**, **Collapse/expand tape**, **Settings**; standard minimize and close.
-- **Tape panel** (default left): header with tape title (or its date/time if unnamed), **Rename ✎**, **Copy result ⧉**, **Saved tapes ☰**. Then the lines, then a footer with the line count and save status.
-- Each tape line shows the entry, its name and the running total. When the tape is too narrow for all three, a setting picks what stays beside the entry: names (default), running totals, or entries only (added 2026-12-08, see `2026-12-08-narrow-tape-columns-design.md`).
-- **Keypad panel** (default right): expression line (dim), large display, 4-column keypad. `±` placement in the grid is the builder's call; keep the grid compact (e.g. 5 rows, `±` sharing a row). The bottom row is `±  00  ₹`: 00 types two zeros (never leading ones); the currency key shows amounts as money, press and hold to pick ₹ or $ (added 2026-12-08).
+- **Title bar** (custom, `ExtendsContentIntoTitleBar`): app name; **Pin** (toggle always-on-top; an outline pin when off, a filled pin in the accent when on), **Swap sides**, **Collapse/expand tape**, **Settings**; standard minimize, maximize and close.
+- **Tape panel** (default left):
+  - **Header:** the tape title (or its date/time if unnamed), then **.00** (§7.5), **Rename ✎**, **Copy result ⧉**, **Saved tapes ☰**.
+  - **Lines:** each shows the operator, the amount, its name and the running total (§7.5). The entry being typed is shown as the last line but is not part of the tape yet (§8.4).
+  - **Footer:** the number of tape lines (the entry being typed does not count; "1 line", "6 lines"), **Undo ↶** and **Redo ↷** (§7.4, greyed out when there is nothing to step), and the save status.
+- **Narrow tape:** when the name column would be narrower than about 4.5× the tape's small font size (roughly 7 characters), a setting (§14) picks what stays beside the amount:
+  - **Names** (default): the running totals are hidden and the names get their space.
+  - **Running totals:** the names are hidden.
+  - **Entries only:** both are hidden.
+
+  This is worked out again whenever the tape's width or text size changes. A line whose name is being edited, or typed with Tab, always shows its name.
+- **Keypad panel** (default right): expression line, large display, a 4-column keypad. Operator keys are larger and semibold so they read at a glance. The bottom row is `±  00  ₹`:
+  - **00** types two zeros. On an empty entry (or "-") it types one zero; after a lone 0 it does nothing, so there is never 000. The 16-digit limit still applies.
+  - **The currency key** shows the current symbol (₹ by default). A click turns showing amounts as money on and off (§9); the key's text is in the accent while it is on. Press and hold (about half a second) or right-click for a menu of **₹ Rupee** and **$ Dollar**; picking one selects it and turns money on.
 - **Collapsed**: tape hidden, window shrinks to the keypad width. The tape keeps recording while hidden.
 - **Swapped**: tape right, keypad left.
-- Window remembers **size, position, pinned, collapsed, side, theme, calculator size, tape text size** between launches. If the saved position is off-screen (monitor removed), it is moved back onto the primary screen.
-- Minimum sizes keep everything legible; the tape panel is resizable (splitter or window width), the keypad has a fixed-ish width that scales with the calculator size.
+- The window remembers **size, position, pinned, collapsed, side, theme, calculator size and tape text size** between launches. It remembers its last normal size and position, so closing it while minimized or maximized does not lose them. If the saved position is off-screen (monitor removed), it is moved back onto the primary screen.
+- Minimum sizes keep everything legible and scale with the calculator size; the tape takes the rest of the window's width.
 
 ## 6. Look and theming
 
-- **Style:** Windows 11 controls, Segoe UI (tape numbers in a font with tabular figures so decimal points align; Segoe UI with tabular numerals or Cascadia Mono — builder's call after seeing both), rounded keys.
-- **Background is solid**, not Mica/Acrylic: Mica tints toward gray with the wallpaper, which conflicts with the contrast requirement and complicates see-through mode. *(My call; easy to revisit.)*
-- **Dark (default):** near-black background (`#0d0d0d`-ish), white text, keys a step lighter than the background, operators in the accent color, `=` filled with the accent.
-- **Light:** white background, black text, same accent rules.
-- **Contrast rule:** all text that carries information meets **WCAG AAA (≥ 7:1)** against its background, including secondary text (labels, running totals, expression line, footer). Gray is used for borders and dividers only. The accent color is used for operator text and the `=` key; if a user-picked accent would fail contrast as text on the background, the app adjusts its lightness for text use (and picks black or white text on the filled `=` key by contrast).
-- **Accent color:** setting — "Use Windows accent color" (default) or pick from a small palette of preset colors, plus a custom hex field.
-- **Text size:** two independent sizes, each 80 %–200 % in 10 % steps (changed 2026-12-08, see `2026-12-08-text-sizes-and-compact-settings-design.md`):
-  - **Calculator size** scales the window, keypad, display and expression line. Set in Settings only.
-  - **Tape text size** scales only the tape's text; the window keeps its size. Ctrl +, Ctrl − and Ctrl 0 (reset to 100 %) change it; also in Settings.
+- **Style:** Windows 11 controls, Segoe UI, rounded keys. Tape numbers use **Cascadia Mono**, a monospaced font, so digits line up in columns.
+- **Background is solid**, not Mica/Acrylic: Mica tints toward gray with the wallpaper, which conflicts with the contrast rule and complicates see-through mode.
+- **Dark (default):** background `#0D0D0D`, white text, secondary text `#D0D0D0`, keys `#202020`, borders `#4A4A4A`; operators in the accent color, `=` filled with the accent.
+- **Light:** white background, black text, secondary text `#222222`, keys `#F2F2F2`; same accent rules.
+- **Contrast rule:** all text that carries information meets **WCAG AAA (≥ 7:1)** against its background, including secondary text (labels, running totals, expression line, footer). Gray is used for borders and dividers only. If an accent would fail contrast as text, its lightness is adjusted for text use, checked against the key background (the lower-contrast one); text on the filled `=` key is black or white by contrast.
+- **Accent color:** "Use Windows accent color" (default), or one of a small palette of presets, or a custom hex value.
+- **Two sizes**, each 80–200 % in 10 % steps:
+  - **Calculator size** scales the window, keypad, display and expression line, never the tape text. Set in Settings only.
+  - **Tape text size** scales only the tape's text (title, lines, footer); the window keeps its size. Ctrl +, Ctrl − and Ctrl 0 (back to 100 %) change it; also in Settings.
 
 ## 7. Calculation behavior
 
@@ -124,12 +128,12 @@ Everything shown (running totals per line, `=` values, display) is **derived** f
 
 | Input | Effect |
 |---|---|
-| Digits, `.` | Build the current entry (shown on the display, and as the in-progress last tape line). |
+| Digits, `.`, `00` | Build the current entry (shown on the display, and as the in-progress last tape line). |
 | `+ − × ÷` | Commit the current entry as a line with the *pending* operator, then the pressed operator becomes pending. If pressed with no new entry, it replaces the pending operator. |
 | `=` / Enter | Commit the current entry (if any), then add a `=` total line. Pressing `=` again with no new entry does nothing (no repeat-last-operation). |
 | After `=`, an operator | Continues from the total (the next entry gets that operator). |
 | After `=`, a digit | Starts a new start-value line in the **same tape** (the tape is one session; only `C` ends a tape). |
-| `C` / Esc | **Ends the current tape** (it is already saved) and starts a fresh, empty one. Empty tapes are never saved. Undo brings the ended tape back (§7.4). |
+| `C` / Esc / Ctrl+N | **Ends the current tape** (it is already saved) and starts a fresh, empty one. Empty tapes are never saved. Undo brings the ended tape back (§7.4), so there is no confirmation. |
 | `CE` / Delete | Clears the current entry only (one undo step). |
 | Backspace | Deletes the last digit of the current entry. |
 | `±` / F9 | Negates the current entry (or the displayed result, which then becomes the entry). |
@@ -145,20 +149,25 @@ Everything shown (running totals per line, `=` values, display) is **derived** f
 - Click a line's label area to add or edit its label later.
 - Labels are single-line, max 100 characters.
 
-### 7.4 Editing earlier lines
+### 7.4 Editing earlier lines, undo and redo
 
 - **Click a number** → inline edit; Enter commits, Esc cancels.
 - **Click an operator** → small menu of `+ − × ÷` (and "start value" for the first line).
 - **Right-click a line** → Insert line above, Insert line below, Delete line, Copy this line's value, Copy whole tape.
 - Total lines (`=`) can be deleted or inserted like any line.
-- **Undo/Redo** (Ctrl+Z / Ctrl+Y) cover all tape edits and entries in the current session, back to when the tape was opened. The tape footer has ↶ / ↷ buttons for them. `CE` is one undo step, and `C` can be undone too: Undo with nothing left on the new tape goes back to the tape C ended, as it was left (added 2026-12-08, see `2026-12-08-undo-redo-design.md`).
+- **Undo / Redo** (Ctrl+Z / Ctrl+Y, or ↶ / ↷ in the tape footer) cover every tape edit and committed entry since the tape was opened. `CE` is one undo step when it cleared something.
+- **`C` can be undone.** The tape `C` ends is kept with its own undo history and the entry that was being typed. Undo with nothing left to undo on the current tape goes back to it, as it was left; Redo past the last step ends it again. A new action on the tape that came back drops that redo, as with any undo. Up to 20 ended tapes are kept while the app runs; an empty one is not kept. Opening a saved tape or changing the tapes folder forgets them.
 - Every committed edit saves the file (§8).
 
-### 7.5 Running total on every line
+### 7.5 Amounts on the tape
 
-Each entry line shows its running total right-aligned at the end of the line, in secondary text (still ≥ 7:1 contrast). `=` lines show their value in bold instead.
-
-Values and running totals are right-aligned with their decimal points in one column. The tape header's **".00"** button (shown only when some amount has decimals; remembered) gives every amount in a column the column's most decimals (2 → 2.00 beside 4.84) and, with Settings → Numbers → "Pad whole digits with zeros" (default on), pads the whole digits with zeros to the column's widest (045.00 beside 120.00). The amount being typed, percent entries and errors are left as they are; the display, copies and tape files are unchanged (added 2026-12-08, see `2026-12-08-uniform-amounts-design.md`).
+- Each entry line shows its running total at the end of the line, in secondary text (still ≥ 7:1 contrast). `=` lines show their value in bold instead.
+- Amounts and running totals are **right-aligned with their decimal points in one column**, whatever the number of decimals, so the tape reads like a ledger. Lines that could not be read (§8.3) keep their raw text.
+- **The ".00" button** in the tape header (shown only when some amount on the tape has decimals; remembered for every tape) makes amounts uniform: every amount in a column gets the column's most decimals (2 → 2.00 beside 4.84). With Settings → Numbers → **Pad whole digits with zeros** (default on), whole digits are also padded with zeros to the column's widest (045.00 beside 120.00).
+  - Amounts and running totals are made uniform separately; `=` lines included.
+  - Thousands separators group the padding zeros (₹0,045.00); the currency symbol and sign come first as usual (-₹045.00).
+  - Not padded: the amount being typed (so it does not jump), percent entries (not money), and "Error". They are still decimal-aligned.
+  - Display only: the big display, copies and tape files are unchanged.
 
 ## 8. Tapes on disk
 
@@ -178,7 +187,7 @@ Values and running totals are right-aligned with their decimal points in one col
 
 ### 8.3 File format (v1)
 
-UTF-8, plain text, readable in Notepad++. Example:
+UTF-8, plain text, readable in any text editor. Example:
 
 ```
 # HCalc tape v1
@@ -199,7 +208,7 @@ Rules:
 - Header lines start with `#`. `Title` is optional (absent = unnamed). Unknown `#` lines are ignored.
 - One tape line per text line: **operator column**, **value right-aligned**, then **two or more spaces**, then the optional label.
 - Operators written: `+`, `-`, `×`, `÷`, `=`, or a space for a start value. The reader also accepts `*`, `x`, `X`, `/`, `−` (Unicode minus).
-- Values are written **as entered** (no thousands separators, `.` decimal). A trailing `%` marks a percent entry.
+- Values are written **as entered** (no thousands separators, no currency symbol, `.` decimal). A trailing `%` marks a percent entry.
 - The number after `=` is written for human readers only; the **reader ignores it** and recomputes.
 - Blank lines are ignored.
 - **On read**, a line that can't be parsed is not dropped. It becomes an **invalid line**: shown with a red marker and its original text, and written back to the file **verbatim** on every save, so a bad hand edit is never destroyed. In the maths an invalid line acts like an error: it and every line below it show **Error** until the user fixes it (click to edit, like any line) or deletes it. All other editing and saving keeps working normally.
@@ -207,7 +216,7 @@ Rules:
 ### 8.4 Saving
 
 - Saved after every committed change (entry line, edit, label, rename), not on each keystroke of an in-progress entry.
-- **The in-progress entry is never written to the tape file.** It only becomes a line when committed (operator, `=`, Enter, Tab-then-commit). Losing focus, minimizing or hiding to tray changes nothing. `C` discards it (that is what Clear means). On app exit, the in-progress entry, pending operator and open tape path are saved as **session state** in `%LOCALAPPDATA%\HCalc\session.json` and restored on next launch (§8.7).
+- **The in-progress entry is never written to the tape file.** It only becomes a line when committed (operator, `=`, Enter, Tab-then-commit). Losing focus, minimizing or hiding to tray changes nothing. On app exit, the in-progress entry, pending operator and open tape path are saved as **session state** in `%LOCALAPPDATA%\HCalc\session.json` and restored on next launch (§8.7).
 - **Atomic writes:** write to a temp file in the same folder, then replace the original, so a crash never leaves a half-written tape.
 - **External edits:** HCalc remembers the file's last-write time and size after each read or write. When the window is activated and they have changed, HCalc reloads the tape (recalculating). The in-progress entry on the display is kept. **Undo history is cleared at a reload**, so undo can never step back across someone else's edit.
 - **Write conflict:** before each save, HCalc checks the file again. If it changed on disk since HCalc last read or wrote it (e.g. a OneDrive sync), HCalc does **not** overwrite it: it reloads the external version and saves its own version alongside as `<name> (conflict <yyyy-MM-dd HHmmss>).txt`, with a banner saying so. Nothing is lost either way.
@@ -215,7 +224,7 @@ Rules:
 
 ### 8.5 Saved tapes list (☰, Ctrl+O)
 
-A flyout over the tape panel:
+A panel over the tape:
 - Search box (filters by title, case-insensitive), then the list, **most recently modified first**.
 - Each row: title (or date/time), last-modified date, final total, **copy ⧉** button.
 - Click a row → opens that tape (the current tape is already saved).
@@ -229,18 +238,18 @@ Cycles through the most recently used tapes (up to 10), like Alt+Tab: hold Ctrl 
 ### 8.7 Launch and reopening
 
 - **On launch**, HCalc restores the session: the tape that was open (if it still exists), its in-progress entry and pending operator. If the last tape was ended with `C`, or the file is gone, it starts a fresh empty tape.
-- **Reopening a saved tape** (☰, Ctrl+Tab, tray): the display shows the tape's final running total, and the **pending operator is `+`**, like an adding machine. Typing `52` adds a `+ 52` line. Pressing `−`, `×` or `÷` first replaces the pending `+`. Pressing `=` first adds a total line. *(The owner's decision.)* This applies only to a reopened tape; after `=` in normal use, a digit still starts a new start value (§7.2). Session restore on launch (above) restores the exact pending operator instead.
+- **Reopening a saved tape** (☰, Ctrl+Tab, tray): the display shows the tape's final running total, and the **pending operator is `+`**, like an adding machine. Typing `52` adds a `+ 52` line. Pressing `−`, `×` or `÷` first replaces the pending `+`. Pressing `=` first adds a total line. This applies only to a reopened tape; after `=` in normal use, a digit still starts a new start value (§7.2). Session restore on launch (above) restores the exact pending operator instead.
 
 ## 9. Number display
 
-Setting **Money formatting**:
-- **Thousands separators** on/off (default **on**): `1,250.00`.
+- **Thousands separators** on/off (default **on**): `1,250.00`. Grouping is always by thousands.
 - **Decimal places**: **Auto** (default: as many as needed, up to 10, trailing zeros trimmed) or **Fixed 2**.
-- Applies to the display, tape and list. Files always store values as entered (§8.3).
+- **Show amounts as money** (default off) and **Currency** (₹ Rupee, default, or $ Dollar), also set by the currency key (§5). When on, the symbol shows on the display, the expression line, tape amounts, running totals, `=` lines and the saved tapes list, after the sign for negatives (`-₹1,250`). Percent entries and "Error" never get a symbol.
+- Applies to the display, tape and list. **Copies and tape files stay plain numbers** (§8.3, §10).
 
 ## 10. Clipboard
 
-- **Ctrl+C** (or ⧉ in the tape header): copies the **current result** as a plain number — no thousands separators, no `=`, no spaces, using the decimal places currently shown (`610.50` in Fixed 2, `610.5` in Auto). A brief "Copied" toast confirms it.
+- **Ctrl+C** (or ⧉ in the tape header): copies the **current result** as a plain number — no thousands separators, no currency symbol, no `=`, no spaces, using the decimal places currently shown (`610.50` in Fixed 2, `610.5` in Auto). A brief "Copied" notice confirms it.
 - **⧉ in the saved list:** copies that tape's final total the same way.
 - **Right-click → Copy whole tape:** the tape as text in the file format (without the `#` header lines).
 - **Ctrl+V (paste numbers in):**
@@ -272,28 +281,30 @@ Setting **Money formatting**:
 | Ctrl + / Ctrl − / Ctrl 0 | Tape text size (bigger / smaller / 100 %) |
 | Ctrl+, | Settings |
 
-The `,` key is ignored in entry (it is the thousands separator in the owner's convention).
+- The `,` key is ignored in entry (it is the thousands separator).
+- Clicked buttons and keys never keep the keyboard: Enter always means `=` and Tab always means "label", wherever the mouse last clicked.
 
 ## 12. Pinning and see-through
 
 - **Pin** toggles always-on-top (`OverlappedPresenter.IsAlwaysOnTop`).
 - **See-through when pinned** (setting, default **on**, opacity default **70 %**, adjustable 30–90 %): when pinned and the window loses focus, it fades to that opacity; it returns to fully opaque when the mouse moves over it or it is activated.
-- Implementation via `WS_EX_LAYERED` + `SetLayeredWindowAttributes` on the window handle. **This is the riskiest piece in WinUI 3; build and test it first.** If it cannot be made reliable, the fallback is to drop the feature from v1 rather than ship it flaky.
+- Implemented with `WS_EX_LAYERED` + `SetLayeredWindowAttributes` on the window handle.
+- A window made bigger (by the calculator size) stays on its display, clamped like a restored position (§5).
 
 ## 13. Tray, single instance, startup
 
 - **Close button minimizes to tray** (setting, default **off**). When on: ✕ hides the window; the app keeps running with a tray icon. When off: ✕ exits.
-- A tray icon is shown whenever the app is running (via the **H.NotifyIcon.WinUI** library). Left-click shows/hides the window; right-click menu: Show, Pin on top, New tape, Settings, Quit.
+- A tray icon is shown whenever the app is running (via the **H.NotifyIcon.WinUI** library). Left-click shows/hides the window; right-click menu: Show, Pin on top, New tape, Settings, Quit. Quit saves the session like closing the window.
 - **Single instance:** launching HCalc while it is running brings the existing window forward instead of opening a second one.
-- **Start with Windows** (setting, default off): registered under `HKCU\…\Run`, starts hidden to tray if close-to-tray is on, otherwise starts normally. The installer offers the same checkbox.
+- **Start with Windows** (setting, default off): registered under `HKCU\…\Run` with `--startup`; it starts hidden to tray if close-to-tray is on, otherwise normally. The registry is the source of truth. The installer offers the same checkbox.
 
 ## 14. Settings
 
-A settings page (⚙ / Ctrl+,), stored as JSON in `%LOCALAPPDATA%\HCalc\settings.json`:
+A settings window (⚙ / Ctrl+,), not modal, in the app's theme. Every change applies at once and is stored as JSON in `%LOCALAPPDATA%\HCalc\settings.json`; an older file loads with defaults for anything it lacks.
 
-- **Appearance:** Theme (Dark / Light / Follow Windows; default Dark), Accent color, Calculator size, Tape text size.
-- **Layout:** Tape side (Left / Right; default Left), When the tape is narrow (Show names / Show running totals / Entries only; default names), Tape panel shown on launch (remember last).
-- **Numbers:** Thousands separators, Decimal places, Show amounts as money (off by default) and Currency (₹ Rupee default / $ Dollar); the keypad's currency key does the same (added 2026-12-08, see `2026-12-08-double-zero-and-currency-design.md`); Pad whole digits with zeros (default on), used while the tape's ".00" button is on (2026-12-08, `2026-12-08-uniform-amounts-design.md`).
+- **Appearance:** Theme (Dark / Light / Follow Windows; default Dark), Use Windows accent, custom accent (preset swatches and a hex box), Calculator size, Tape text size.
+- **Layout:** Tape side (Left / Right; default Left), When the tape is narrow (Show names / Show running totals / Entries only; default names; §5). Whether the tape is shown is remembered.
+- **Numbers:** Thousands separators, Decimal places, Show amounts as money, Currency (§9), Pad whole digits with zeros (§7.5). Whether the tape's ".00" button is on is remembered with the settings, but it is set only from the tape.
 - **Tapes:** Tapes folder (with Browse and Open folder buttons).
 - **Window:** See-through when pinned (on/off, opacity), Close button minimizes to tray, Start with Windows.
 - **About:** version, link to the GitHub repo.
@@ -302,37 +313,9 @@ Laid out like the Windows 11 Settings app: one row per setting, label left, cont
 
 ## 15. Project structure, testing, release
 
-- `HCalc.Core` (class library, no UI): tape model, calculation engine, number formatting, file reader/writer, paste parser. **All behavior in §7–§10 lives here** and is covered by unit tests (xUnit), including round-trip read/write, hand-edited files, invalid lines, `%`, divide by zero, and paste parsing.
-- `HCalc.App` (WinUI 3): UI, window management, tray, settings, file I/O orchestration.
+- `HCalc.Core` (class library, no UI): tape model, calculation engine, undo, number formatting (including currency, decimal alignment and uniform amounts), tape columns, file reader/writer, session and store, paste parser, settings. **All behavior in §7–§10 lives here** and is covered by unit tests (xUnit), including round-trip read/write, hand-edited files, invalid lines, `%`, divide by zero, and paste parsing.
+- `HCalc.App` (WinUI 3): UI, window management, tray, settings window, file I/O orchestration.
 - `HCalc.Core.Tests`.
-- **Release:** a script (`build/release.ps1`) publishes `HCalc.App` self-contained for win-x64, zips it, and runs Inno Setup (`installer/HCalc.iss`) to produce `HCalc-Setup-<version>.exe`. Both go on a GitHub Release.
-- **Installer (Inno Setup):** per-user install to `%LOCALAPPDATA%\Programs\HCalc` (no admin prompt), Start menu shortcut, optional desktop shortcut, optional start-with-Windows, uninstaller. Uninstall leaves tapes and settings in place. The installer is unsigned; SmartScreen will warn once per download (accepted).
-- Version number: `MAJOR.MINOR.PATCH`, starting at `0.1.0`.
-
-## 16. Left to the builder
-
-- Exact sizes, spacing, key dimensions and minimum window sizes, matching the mockup's compactness.
-- Tape font choice (tabular Segoe UI vs Cascadia Mono) and exact colors, within the contrast rule.
-- The accent preset palette.
-- MVVM structure, libraries other than H.NotifyIcon (e.g. CommunityToolkit.Mvvm), and test layout.
-- How the in-progress entry is drawn on the tape.
-- Toast/feedback styling.
-- App icon.
-
-## 17. My calls (made during design, open to change)
-
-- Solid background instead of Mica (contrast).
-- `C` ends a tape; a digit after `=` starts a new start-value within the same tape.
-- No repeat-`=`; no operator precedence.
-- `%` follows the Windows calculator's rules.
-- Copy uses no thousands separators.
-- Unparseable lines in a hand-edited file are kept and block overwriting until fixed.
-- English-only, `.` decimal / `,` thousands regardless of system locale.
-- Per-user install, no admin.
-- See-through defaults to on at 70 %; close-to-tray defaults to off.
-- Invalid lines in a file are kept verbatim and count as Error until fixed; they don't block saving.
-- The half-typed number never goes into the file; it's kept as session state and restored on launch. `C` discards it.
-- The `# Title:` header is the real name; a file renamed in Explorer (with no header title) takes the file name.
-- Undo history is cleared when a tape is reloaded after an outside edit; on a save conflict, HCalc saves its own version as a separate `(conflict …)` file.
-- Recovery copies are moved into the tapes folder at startup, never overwriting.
-- HCalc reopens the last tape on launch.
+- **Release:** `build/release.ps1 -Version <x.y.z>` runs the tests, publishes `HCalc.App` self-contained for win-x64 stamped with that version, zips it, and runs Inno Setup (`installer/HCalc.iss`) to produce `HCalc-Setup-<version>.exe`. Both go on a GitHub Release.
+- **Installer (Inno Setup):** per-user install to `%LOCALAPPDATA%\Programs\HCalc` (no admin prompt), Start menu shortcut, optional desktop shortcut, optional start-with-Windows, uninstaller. Uninstall leaves tapes and settings in place. The installer is unsigned; SmartScreen warns once per download.
+- Version number: `MAJOR.MINOR.PATCH`.

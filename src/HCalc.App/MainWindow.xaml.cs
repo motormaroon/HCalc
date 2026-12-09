@@ -99,7 +99,7 @@ public sealed partial class MainWindow : Window
         _windowService.IsPinned = _settings.Pinned;
         _seeThrough.OpacityPercent = (byte)_settings.SeeThroughPercent;
 
-        // the icon in the tray and the window know each other (Task 14)
+        // the icon in the tray and the window know each other (§13)
         var app = (App)Application.Current;
         app.IsPinned = _settings.Pinned;
         app.Tray?.SetPinned(_settings.Pinned);
@@ -241,7 +241,7 @@ public sealed partial class MainWindow : Window
             SetNumbers(_settings.Numbers with { Currency = currency, ShowCurrency = true });
         _saveTimer.Start();
 
-        // the icon in the tray needs the view model for its "New tape" entry (Task 14)
+        // the icon in the tray needs the view model for its "New tape" entry (§13)
         ((App)Application.Current).Tray?.Attach(viewModel);
     }
 
@@ -376,7 +376,7 @@ public sealed partial class MainWindow : Window
     }
 
     /// <summary>
-    /// The currency key changed how numbers are shown (2026-12-08 currency design): the tape,
+    /// The currency key changed how numbers are shown (§9): the tape,
     /// the key and an open settings window show it, and it is saved.
     /// </summary>
     private void SetNumbers(NumberDisplay numbers)
@@ -462,7 +462,7 @@ public sealed partial class MainWindow : Window
 
     /// <summary>
     /// The ✕ of the window does not close the app: it hides the window when the owner
-    /// wants HCalc in the tray, and leaves the app otherwise (Task 14).
+    /// wants HCalc in the tray, and leaves the app otherwise (§13).
     /// </summary>
     private void OnAppWindowClosing(AppWindow sender, AppWindowClosingEventArgs args)
     {
@@ -544,7 +544,7 @@ public sealed partial class MainWindow : Window
         args.Handled = true;
     }
 
-    // ---- the layout buttons of the title bar (Task 13, §5) ----
+    // ---- the layout buttons of the title bar (§5) ----
 
     private void OnSwapClick(object sender, RoutedEventArgs e)
         => _windowService.SetTapeSide(_windowService.TapeSide == TapeSide.Left ? TapeSide.Right : TapeSide.Left);
@@ -604,7 +604,7 @@ public sealed partial class MainWindow : Window
     }
 
     // Ctrl +, Ctrl − and Ctrl 0 change the tape text size; the calculator size is set in
-    // Settings only (2026-12-08 text sizes design)
+    // Settings only (§6)
 
     private void OnZoomInAcceleratorInvoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
@@ -778,7 +778,7 @@ public sealed partial class MainWindow : Window
             _seeThrough.OpacityPercent = (byte)_settings.SeeThroughPercent;
         }
 
-        // the list of the programs Windows starts is the truth (Task 14)
+        // the list of the programs Windows starts is the truth (§13)
         if (old.StartWithWindows != _settings.StartWithWindows)
         {
             StartupService.SetEnabled(_settings.StartWithWindows, ExecutablePath);
@@ -1016,7 +1016,7 @@ public sealed partial class MainWindow : Window
         _settings = _settings with { Pinned = _windowService.IsPinned };
         SaveSettings();
 
-        // the icon in the tray shows the same state (Task 14)
+        // the icon in the tray shows the same state (§13)
         var app = (App)Application.Current;
         app.IsPinned = _windowService.IsPinned;
         app.Tray?.SetPinned(_windowService.IsPinned);

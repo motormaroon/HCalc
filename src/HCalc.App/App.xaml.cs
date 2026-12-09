@@ -10,7 +10,7 @@ namespace HCalc.App;
 /// <summary>
 /// Provides application-specific behavior to supplement the default Application class.
 /// It owns the one window of the app, the icon in the tray and the way the app leaves
-/// (Task 14).
+/// (§13).
 /// </summary>
 public partial class App : Application
 {
@@ -55,7 +55,7 @@ public partial class App : Application
     /// <summary>The settings as they were read at startup.</summary>
     public AppSettings Settings { get; private set; } = new();
 
-    /// <summary>The icon in the tray (Task 14).</summary>
+    /// <summary>The icon in the tray (§13).</summary>
     public TrayService? Tray { get; private set; }
 
     /// <summary>Whether the window floats above the other windows.</summary>
@@ -88,7 +88,7 @@ public partial class App : Application
         new ThemeService().Apply(Settings);
 
         // the icon in the tray is there as long as the app runs, also when the window
-        // stays away (Task 14)
+        // stays away (§13)
         Tray = new TrayService(this);
         Tray.Create();
 

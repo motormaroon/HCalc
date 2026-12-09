@@ -1,9 +1,8 @@
 namespace HCalc.Core;
 
 /// <summary>
-/// Undo and redo over whole things, such as the tapes C has ended (2026-12-08 undo and redo
-/// design): Undo hands back the previous one and keeps the current one for Redo. Only the
-/// newest <c>capacity</c> are kept.
+/// Undo and redo over whole things, such as the tapes C has ended (§7.4): Undo hands back
+/// the previous one and keeps the current one for Redo. Only the newest <c>capacity</c> are kept.
 /// </summary>
 public sealed class UndoStack<T>(int capacity = 20)
 {

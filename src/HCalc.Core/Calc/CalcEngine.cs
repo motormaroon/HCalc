@@ -206,7 +206,7 @@ public sealed class CalcEngine
 
     /// <summary>
     /// Clears the entry being typed; the tape and the pending operator stay. One undo step,
-    /// so a CE pressed by mistake can be taken back (2026-12-08 undo and redo design).
+    /// so a CE pressed by mistake can be taken back (§7.4).
     /// </summary>
     public void ClearEntry()
     {
