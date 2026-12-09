@@ -90,7 +90,7 @@ WinUI 3 gives the genuine Windows 11 look and controls. Its costs are a large ou
 - **Collapsed**: tape hidden, window shrinks to the keypad width. The tape keeps recording while hidden. The keypad stays where it is on the screen: the tape slides out of and back into its own side. A tape that would open past the edge of the screen moves the window back just enough to be seen. Reopening the app puts the window back exactly where it was, collapsed or not.
 - **Swapped**: tape right, keypad left. The keypad keeps its width on either side; the tape takes the rest.
 - The window remembers **size, position, pinned, collapsed, side, theme, calculator size and tape text size** between launches. It remembers its last normal size and position, so closing it while minimized or maximized does not lose them. If the saved position is off-screen (monitor removed), it is moved back onto the primary screen.
-- Minimum sizes keep everything legible and scale with the calculator size; the tape takes the rest of the window's width. The collapsed window is as wide as the keypad, and never narrower than the title bar buttons need. When space is short the app name in the title bar gives way first.
+- Minimum sizes keep everything legible and scale with the calculator size; the tape takes the rest of the window's width. The collapsed window is exactly as wide as the keypad (never narrower than the title bar buttons need), whatever width was saved, and cannot be dragged wider. When space is short the app name in the title bar gives way first.
 
 ## 6. Look and theming
 
@@ -300,7 +300,7 @@ Cycles through the most recently used tapes (up to 10), like Alt+Tab: hold Ctrl 
 
 ## 14. Settings
 
-A settings window (⚙ / Ctrl+,), not modal, in the app's theme. Every change applies at once and is stored as JSON in `%LOCALAPPDATA%\HCalc\settings.json`; an older file loads with defaults for anything it lacks.
+A settings window (⚙ / Ctrl+,), not modal, in the app's theme, its title bar included. Every change applies at once and is stored as JSON in `%LOCALAPPDATA%\HCalc\settings.json`; an older file loads with defaults for anything it lacks.
 
 - **Appearance:** Theme (Dark / Light / Follow Windows; default Dark), Use Windows accent, custom accent (preset swatches and a hex box), Calculator size, Tape text size.
 - **Layout:** Tape side (Left / Right; default Left), When the tape is narrow (Show names / Show running totals / Entries only; default names; §5). Whether the tape is shown is remembered.

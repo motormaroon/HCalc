@@ -370,6 +370,15 @@ public sealed class WindowService
             return;
         }
 
+        // a collapsed window is as wide as the keypad, whatever width was saved: the keypad
+        // keeps its place, as when the tape is collapsed
+        if (IsCollapsed && placement.Width != CollapsedWidth())
+        {
+            var keypadWidth = CollapsedWidth();
+            var keypadX = TapeSide == TapeSide.Left ? placement.X + placement.Width - keypadWidth : placement.X;
+            placement = placement with { X = keypadX, Width = keypadWidth };
+        }
+
         var wanted = new RectInt32(placement.X, placement.Y, placement.Width, placement.Height);
         var display = DisplayArea.GetFromRect(wanted, DisplayAreaFallback.Nearest);
         var work = display.WorkArea;
@@ -431,6 +440,9 @@ public sealed class WindowService
         presenter.IsMaximizable = false;
         presenter.SetBorderAndTitleBar(hasBorder: true, hasTitleBar: false);
         presenter.PreferredMinimumWidth = IsCollapsed ? CollapsedWidth() : Physical(MinExpandedWidthAt100);
+
+        // a collapsed window cannot be made wider: it would only add an empty strip
+        presenter.PreferredMaximumWidth = IsCollapsed ? CollapsedWidth() : null;
         presenter.PreferredMinimumHeight = Physical(MinHeightAt100);
         AppWindow.SetPresenter(presenter);
     }

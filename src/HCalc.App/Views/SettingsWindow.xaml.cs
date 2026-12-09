@@ -45,8 +45,10 @@ public sealed partial class SettingsWindow : Window
         _current = settings;
         _accentHexDraft = settings.AccentHex ?? "";
 
-        // the controls of Windows itself follow the theme of the app (§6)
+        // the controls of Windows itself follow the theme of the app (§6), and so does the
+        // title bar of the window: it would otherwise follow the mode of Windows
         RootGrid.RequestedTheme = ThemeService.ElementThemeFor(_current.Theme);
+        ApplyTitleBarTheme(RootGrid.RequestedTheme);
 
         var presenter = AppWindow.Presenter as Microsoft.UI.Windowing.OverlappedPresenter;
         if (presenter is not null)
@@ -106,7 +108,17 @@ public sealed partial class SettingsWindow : Window
         var opposite = RootGrid.ActualTheme == ElementTheme.Dark ? ElementTheme.Light : ElementTheme.Dark;
         RootGrid.RequestedTheme = opposite;
         RootGrid.RequestedTheme = wanted;
+        ApplyTitleBarTheme(wanted);
     }
+
+    /// <summary>The title bar of the window in the theme of the app.</summary>
+    private void ApplyTitleBarTheme(ElementTheme theme)
+        => AppWindow.TitleBar.PreferredTheme = theme switch
+        {
+            ElementTheme.Dark => Microsoft.UI.Windowing.TitleBarTheme.Dark,
+            ElementTheme.Light => Microsoft.UI.Windowing.TitleBarTheme.Light,
+            _ => Microsoft.UI.Windowing.TitleBarTheme.UseDefaultAppMode,
+        };
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
