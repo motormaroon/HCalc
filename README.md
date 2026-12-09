@@ -1,10 +1,13 @@
 # HCalc
 
-A small Windows 11 calculator with a **running tape** next to the keypad.
+The **history calculator**: a small Windows 11 calculator that keeps the history
+of every calculation, so you can always see where a total came from.
 
-Every step of a calculation is written to the tape. Tapes can be named, labeled
-line by line, edited (everything below recalculates), auto-saved as a readable
-text file, reopened later, and their result copied in one action.
+The history is a **running tape** next to the keypad. Every step is written to it
+as you go, each line can carry a note (typed or spoken) saying what the amount was
+for, and subtotals close their groups. A tape can be named, corrected (everything
+below recalculates), reopened later, and its result copied in one action. It is
+saved automatically as a readable text file, so no history is ever lost.
 
 - Windows 11, x64. WinUI 3, unpackaged and self-contained - no runtime install needed.
 - Dark theme by default, high-contrast text, no gray-on-gray.

@@ -5,16 +5,16 @@ When behaviour changes, change this document with it.
 
 ## 1. What it is, and why
 
-HCalc is a small, simple Windows 11 calculator with a **running tape** beside the keypad. Every step of a calculation is written to the tape. Tapes can be named, labeled line by line, edited, saved and reopened, and their result copied in one action.
+HCalc is the **history calculator**: a small, simple Windows 11 calculator that keeps the history of every calculation. The history is a **running tape** beside the keypad: every step is written to it as you go, each line can carry a note saying what the amount was for, and subtotals close their groups. The history can be named, corrected (everything below recalculates), saved and reopened later, and its result copied in one action. The H stands for history.
 
-It is for one person to keep **pinned on top** while working from other files: reading numbers off documents and adding them up, then keeping the calculation as a record. Most of those numbers are money. Existing tape calculators were too heavy, locked basics like always-on-top behind paid tiers, or stored tapes in their own formats.
+It is for one person to keep **pinned on top** while working from other files: reading numbers off documents and adding them up, then keeping the history as a record of where the total came from. Most of those numbers are money. Existing tape calculators were too heavy, locked basics like always-on-top behind paid tiers, or stored tapes in their own formats.
 
 Release builds go on GitHub so it can be reinstalled on any machine. There is no Store listing.
 
 ### Success looks like
 
 - It replaces the built-in Windows Calculator for everyday sums.
-- No calculation is ever lost: every tape is saved automatically as a readable text file.
+- No history is ever lost: every tape is saved automatically as a readable text file, and can be read and checked months later.
 - Reading it is effortless in both themes: high contrast, no gray-on-gray, amounts that read down the tape like a ledger.
 
 ## 2. Goals, non-goals, anti-goals
