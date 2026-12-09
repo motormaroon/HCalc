@@ -694,7 +694,7 @@ public sealed partial class MainWindow : Window
 
     // ---- the settings window (§14) ----
 
-    private void OnSettingsClick(object sender, RoutedEventArgs e) => OpenSettings();
+    private void OnSettingsClick(object sender, RoutedEventArgs e) => ToggleSettings();
 
     // ---- minimize and close: the title bar of Windows is gone, so HCalc draws its own ----
 
@@ -705,8 +705,23 @@ public sealed partial class MainWindow : Window
 
     private void OnSettingsAcceleratorInvoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
-        OpenSettings();
+        ToggleSettings();
         args.Handled = true;
+    }
+
+    /// <summary>
+    /// ⚙ and Ctrl+, open the settings window, and close it when it is open (§14). Every change
+    /// is already applied and saved, so closing loses nothing.
+    /// </summary>
+    private void ToggleSettings()
+    {
+        if (_settingsWindow is not null)
+        {
+            _settingsWindow.Close();
+            return;
+        }
+
+        OpenSettings();
     }
 
     /// <summary>The settings window: small, not modal, in the theme of the app (§14).</summary>
