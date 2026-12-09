@@ -193,13 +193,18 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <!-- A message about the tapes: recovered copies, a folder that cannot be written (§8.1). -->
+            <!--
+                A message about the tapes: recovered copies, a folder that cannot be written
+                (§8.1). Collapsed while closed: a closed InfoBar still takes room of its own.
+            -->
             <InfoBar
                 x:Name="BannerBar"
                 Grid.Row="0"
                 IsOpen="False"
+                Visibility="Collapsed"
                 Severity="Informational"
-                Margin="14,0,14,6" />
+                Margin="14,0,14,6"
+                Closed="OnBannerClosed" />
 
             <!-- The tape takes the rest of the width; the keypad keeps its own. Swap sides
                  swaps the two columns too (§5). -->

@@ -111,7 +111,6 @@ public sealed partial class MainWindow : Window
         RootGrid.RequestedTheme = ThemeService.ElementThemeFor(_settings.Theme);
         UpdatePinButton(_settings.Pinned);
 
-        TitleRow.Height = _windowService.AppWindow.TitleBar.Height;
         UpdateTitleBarInsets();
 
         RootGrid.SizeChanged += OnRootSizeChanged;
@@ -439,8 +438,12 @@ public sealed partial class MainWindow : Window
     private void ShowBanner(string message)
     {
         BannerBar.Message = message;
+        BannerBar.Visibility = Visibility.Visible;
         BannerBar.IsOpen = true;
     }
+
+    private void OnBannerClosed(InfoBar sender, InfoBarClosedEventArgs args)
+        => BannerBar.Visibility = Visibility.Collapsed;
 
     private void OnWindowActivated(object sender, WindowActivatedEventArgs args)
     {
