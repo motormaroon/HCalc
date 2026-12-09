@@ -555,6 +555,8 @@ public sealed partial class MainWindow : Window
         var left = side == TapeSide.Left;
         Grid.SetColumn(TapeBorder, left ? 0 : 1);
         Grid.SetColumn(KeypadPanel, left ? 1 : 0);
+        BodyGrid.ColumnDefinitions[0].Width = left ? new GridLength(1, GridUnitType.Star) : GridLength.Auto;
+        BodyGrid.ColumnDefinitions[1].Width = left ? GridLength.Auto : new GridLength(1, GridUnitType.Star);
         TapeBorder.BorderThickness = left ? new Thickness(0, 0, 1, 0) : new Thickness(1, 0, 0, 0);
 
         _settings = _settings with { TapeSide = side };

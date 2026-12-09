@@ -268,7 +268,8 @@ public sealed class WindowService
 
     /// <summary>
     /// Hides or shows the tape (§5). Collapsing shrinks the window to the width of the keypad
-    /// and remembers the width it had; expanding gives that width back.
+    /// and remembers the width it had; expanding gives that width back. The keypad stays
+    /// where it is on the screen: the tape comes and goes on its own side.
     /// </summary>
     public void SetCollapsed(bool collapsed)
     {
@@ -278,28 +279,47 @@ public sealed class WindowService
         }
 
         IsCollapsed = collapsed;
-        var height = AppWindow.Size.Height;
 
+        // where the window is now: the new minimum size below may already stretch it
+        var before = new RectInt32(AppWindow.Position.X, AppWindow.Position.Y, AppWindow.Size.Width, AppWindow.Size.Height);
+
+        int width;
         if (collapsed)
         {
-            var collapsedWidth = Physical(CollapsedWidthAt100);
-            if (AppWindow.Size.Width > collapsedWidth)
+            width = Physical(CollapsedWidthAt100);
+            if (before.Width > width)
             {
-                ExpandedWidth = AppWindow.Size.Width;
+                ExpandedWidth = before.Width;
             }
-
-            ApplyMinimumSize();
-            AppWindow.Resize(new SizeInt32(collapsedWidth, height));
         }
         else
         {
             var remembered = ExpandedWidth > 0 ? ExpandedWidth : Physical(ExpandedWidthAt100);
-            var width = Math.Max(remembered, Physical(MinExpandedWidthAt100));
-            ApplyMinimumSize();
-            AppWindow.Resize(new SizeInt32(width, height));
+            width = Math.Max(remembered, Physical(MinExpandedWidthAt100));
         }
 
+        ApplyMinimumSize();
+        AppWindow.MoveAndResize(KeepKeypadInPlace(before, width, keepOnScreen: !collapsed));
+
         CollapsedChanged?.Invoke(this, collapsed);
+    }
+
+    /// <summary>
+    /// The window at a new width with the keypad where it was: a tape on the left grows or
+    /// shrinks the window to the left, a tape on the right to the right. A tape that would
+    /// come out past the edge of the screen pushes the window back just enough to be seen.
+    /// </summary>
+    private RectInt32 KeepKeypadInPlace(RectInt32 before, int width, bool keepOnScreen)
+    {
+        var x = TapeSide == TapeSide.Left ? before.X + before.Width - width : before.X;
+
+        if (keepOnScreen && IsNormalState())
+        {
+            var work = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Nearest).WorkArea;
+            x = Math.Clamp(x, work.X, Math.Max(work.X, work.X + work.Width - width));
+        }
+
+        return new RectInt32(x, before.Y, width, before.Height);
     }
 
     /// <summary>
