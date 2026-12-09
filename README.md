@@ -82,3 +82,9 @@ docs/design.md          how HCalc behaves and why; the code cites its sections a
 | Session state | `%LOCALAPPDATA%\HCalc\session.json` |
 | Unsaved-tape recovery | `%LOCALAPPDATA%\HCalc\recovery\` |
 | Tapes | a folder you choose (default suggestion: `Documents\HCalc Tapes`) |
+
+## License
+
+HCalc is released under the [MIT License](LICENSE): you may use, copy, change and
+share it freely, as long as the copyright notice comes along. It comes with no
+warranty.
