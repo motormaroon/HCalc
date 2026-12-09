@@ -87,10 +87,10 @@ WinUI 3 gives the genuine Windows 11 look and controls. Its costs are a large ou
 - **Keypad panel** (default right): expression line, large display, a 4-column keypad. Operator keys are larger and semibold so they read at a glance. The bottom row is `±  00  ₹`:
   - **00** types two zeros. On an empty entry (or "-") it types one zero; after a lone 0 it does nothing, so there is never 000. The 16-digit limit still applies.
   - **The currency key** shows the current symbol (₹ by default). A click turns showing amounts as money on and off (§9); the key's text is in the accent while it is on. Press and hold (about half a second) or right-click for a menu of **₹ Rupee** and **$ Dollar**; picking one selects it and turns money on.
-- **Collapsed**: tape hidden, window shrinks to the keypad width. The tape keeps recording while hidden. The keypad stays where it is on the screen: the tape slides out of and back into its own side. A tape that would open past the edge of the screen moves the window back just enough to be seen.
+- **Collapsed**: tape hidden, window shrinks to the keypad width. The tape keeps recording while hidden. The keypad stays where it is on the screen: the tape slides out of and back into its own side. A tape that would open past the edge of the screen moves the window back just enough to be seen. Reopening the app puts the window back exactly where it was, collapsed or not.
 - **Swapped**: tape right, keypad left. The keypad keeps its width on either side; the tape takes the rest.
 - The window remembers **size, position, pinned, collapsed, side, theme, calculator size and tape text size** between launches. It remembers its last normal size and position, so closing it while minimized or maximized does not lose them. If the saved position is off-screen (monitor removed), it is moved back onto the primary screen.
-- Minimum sizes keep everything legible and scale with the calculator size; the tape takes the rest of the window's width.
+- Minimum sizes keep everything legible and scale with the calculator size; the tape takes the rest of the window's width. The collapsed window is never narrower than the title bar buttons and the minimize, maximize and close of Windows need; at small calculator sizes it is a little wider than the keypad, on the tape's side. When space is short the app name in the title bar gives way first.
 
 ## 6. Look and theming
 

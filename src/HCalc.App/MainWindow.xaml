@@ -57,10 +57,12 @@
         </Grid.RowDefinitions>
 
         <!-- Custom title bar: this row is the window drag region. -->
+        <!-- The name takes what is left, so a narrow window cuts the name, never pushes the
+             buttons under the minimize, maximize and close of Windows. -->
         <Grid x:Name="TitleRow" Grid.Row="0" Height="32" Background="Transparent">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
@@ -74,6 +76,8 @@
                 Foreground="{ThemeResource HcText}"
                 FontSize="12"
                 VerticalAlignment="Center"
+                TextTrimming="Clip"
+                TextWrapping="NoWrap"
                 Margin="12,0,0,0" />
 
             <Button

@@ -213,6 +213,15 @@ public sealed class WindowService
     /// <summary>The smallest expanded window in effective pixels at 100 % zoom: the tape stays readable.</summary>
     public const int MinExpandedWidthAt100 = 640;
 
+    /// <summary>
+    /// The buttons of the title bar in effective pixels: pin, swap, collapse and settings, 36
+    /// each, and a little room on each side. They do not follow the zoom.
+    /// </summary>
+    private const int TitleButtonsWidth = 4 * 36 + 16;
+
+    /// <summary>The minimize, maximize and close of Windows in effective pixels, until Windows says.</summary>
+    private const int CaptionButtonsWidth = 3 * 46;
+
     /// <summary>The smallest window height in effective pixels at 100 % zoom: the keypad stays usable.</summary>
     public const int MinHeightAt100 = 420;
 
@@ -286,7 +295,7 @@ public sealed class WindowService
         int width;
         if (collapsed)
         {
-            width = Physical(CollapsedWidthAt100);
+            width = CollapsedWidth();
             if (before.Width > width)
             {
                 ExpandedWidth = before.Width;
@@ -386,6 +395,23 @@ public sealed class WindowService
         ApplyMinimumSize();
     }
 
+    /// <summary>
+    /// The width of the collapsed window in physical pixels: the keypad, but never so narrow
+    /// that the title bar buttons slide under the minimize, maximize and close of Windows. A
+    /// small calculator size leaves the window a little wider than the keypad, on the tape's side.
+    /// </summary>
+    public int CollapsedWidth()
+    {
+        var caption = AppWindow.TitleBar.RightInset;
+        if (caption <= 0)
+        {
+            caption = (int)Math.Round(CaptionButtonsWidth * Scale);
+        }
+
+        var titleBar = (int)Math.Round(TitleButtonsWidth * Scale) + caption;
+        return Math.Max(Physical(CollapsedWidthAt100), titleBar);
+    }
+
     /// <summary>A size in effective pixels at 100 % zoom as physical pixels at the current zoom.</summary>
     private int Physical(double effectiveAt100) => (int)Math.Round(effectiveAt100 * _zoomFactor * Scale);
 
@@ -407,7 +433,7 @@ public sealed class WindowService
             return;
         }
 
-        presenter.PreferredMinimumWidth = Physical(IsCollapsed ? CollapsedWidthAt100 : MinExpandedWidthAt100);
+        presenter.PreferredMinimumWidth = IsCollapsed ? CollapsedWidth() : Physical(MinExpandedWidthAt100);
         presenter.PreferredMinimumHeight = Physical(MinHeightAt100);
         AppWindow.SetPresenter(presenter);
     }

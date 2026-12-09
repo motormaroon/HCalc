@@ -73,18 +73,9 @@ public sealed partial class MainWindow : Window
         _windowService.TapeSideChanged += OnTapeSideChanged;
         _windowService.CollapsedChanged += OnCollapsedChanged;
 
-        // the window comes back where it was (§5); the first run gets the default size
-        if (_settings.Placement is null)
-        {
-            _windowService.AppWindow.Resize(InitialSize());
-        }
-        else
-        {
-            _windowService.RestorePlacement(_settings.Placement);
-        }
-
         // the window remembers its layout between launches (§5): the side, the collapse,
-        // the pin, the see-through
+        // the pin, the see-through. The side and the collapse come before the place: the
+        // collapse sets the smallest width, and the saved place is already the collapsed one
         _windowService.ExpandedWidth = _settings.ExpandedWidth ?? 0;
         _windowService.SetTapeSide(_settings.TapeSide);
         if (!_settings.TapeVisible)
@@ -94,6 +85,16 @@ public sealed partial class MainWindow : Window
             {
                 _windowService.ExpandedWidth = remembered;
             }
+        }
+
+        // the window comes back where it was (§5); the first run gets the default size
+        if (_settings.Placement is null)
+        {
+            _windowService.AppWindow.Resize(InitialSize());
+        }
+        else
+        {
+            _windowService.RestorePlacement(_settings.Placement);
         }
 
         _windowService.IsPinned = _settings.Pinned;
@@ -657,11 +658,13 @@ public sealed partial class MainWindow : Window
             _windowService.ExpandedWidth = (int)Math.Round(_windowService.ExpandedWidth * factor);
         }
 
+        // a collapsed window is as wide as a collapsed window at the new zoom
         var size = _windowService.AppWindow.Size;
         _windowService.SetMinimumSize(newPercent);
-        _windowService.AppWindow.Resize(new SizeInt32(
-            (int)Math.Round(size.Width * factor),
-            (int)Math.Round(size.Height * factor)));
+        var width = _windowService.IsCollapsed
+            ? _windowService.CollapsedWidth()
+            : (int)Math.Round(size.Width * factor);
+        _windowService.AppWindow.Resize(new SizeInt32(width, (int)Math.Round(size.Height * factor)));
 
         // a bigger window must stay on its display: the same clamp as on launch (§12)
         _windowService.RestorePlacement(_windowService.SavePlacement());
