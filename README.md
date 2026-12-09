@@ -63,6 +63,9 @@ Download `HCalc-Setup-<version>.exe` from the GitHub releases and run it.
   "start with Windows" entry.
 - Uninstalling removes the app and the shortcuts, but **keeps your tapes and
   `%LOCALAPPDATA%\HCalc\settings.json`**.
+- Once a day HCalc asks GitHub whether a newer version is out, and if so shows a
+  banner with a download link. It never downloads or installs anything by
+  itself. Turn it off in Settings (Check for updates).
 
 ### SmartScreen
 
@@ -113,6 +116,7 @@ docs/design.md          how HCalc behaves and why; the code cites its sections a
 | --- | --- |
 | Settings | `%LOCALAPPDATA%\HCalc\settings.json` |
 | Session state | `%LOCALAPPDATA%\HCalc\session.json` |
+| Update check (last check, newest version, dismissed version) | `%LOCALAPPDATA%\HCalc\update.json` |
 | Unsaved-tape recovery | `%LOCALAPPDATA%\HCalc\recovery\` |
 | Tapes | a folder you choose (default suggestion: `Documents\HCalc Tapes`) |
 
