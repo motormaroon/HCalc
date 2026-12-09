@@ -78,8 +78,8 @@ WinUI 3 gives the genuine Windows 11 look and controls. Its costs are a large ou
   - **Header:** the tape title (or its date/time if unnamed), then **.00** (§7.5), **Rename ✎**, **Copy result ⧉**, **Saved tapes ☰**.
   - **Lines:** each shows the operator, the amount, its name and the running total (§7.5). The entry being typed is shown as the last line but is not part of the tape yet (§8.4).
   - **Footer:** the number of tape lines (the entry being typed does not count; "1 line", "6 lines"), **Undo ↶** and **Redo ↷** (§7.4, greyed out when there is nothing to step), and the save status.
-- **Narrow tape:** when the name column would be narrower than about 4.5× the tape's small font size (roughly 7 characters), a setting (§14) picks what stays beside the amount:
-  - **Names** (default): the running totals are hidden and the names get their space.
+- **Narrow tape:** when the name column cannot hold the tape's longest note (counting at most its first 20 characters, and never less than about 7 characters), a setting (§14) picks what stays beside the amount:
+  - **Names** (default): the running totals are hidden and the names get their space, so they show in full.
   - **Running totals:** the names are hidden.
   - **Entries only:** both are hidden.
 

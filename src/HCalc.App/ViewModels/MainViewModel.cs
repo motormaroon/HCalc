@@ -1081,7 +1081,19 @@ public sealed partial class MainViewModel : ObservableObject
             line.ValueWidth = ValueColumnWidth;
             line.TotalWidth = TotalColumnWidth;
         }
+
+        // the note the name column has to hold for the tape not to count as narrow (§5);
+        // longer notes are cut, as they would be anyway
+        var longest = Lines.Select(l => l.Label).MaxBy(l => l.Length) ?? "";
+        LongestNote = longest.Length > MaxFittedNoteChars ? longest[..MaxFittedNoteChars] : longest;
     }
+
+    /// <summary>The most characters of a note the tape makes room for before it counts as narrow.</summary>
+    private const int MaxFittedNoteChars = 20;
+
+    /// <summary>The longest note on the tape, cut at 20 characters: the view measures it (§5).</summary>
+    [ObservableProperty]
+    public partial string LongestNote { get; set; } = "";
 
     private bool _uniformLeadingZeros = true;
 

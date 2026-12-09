@@ -60,7 +60,9 @@ public sealed partial class TapeView : UserControl
 
         // the entry: operator, value and the name's left margin; the total: its gap and column
         var entry = Size("HcTapeOpWidth") + Vm.ValueColumnWidth + 8;
-        var minName = Size("HcTapeSmallFontSize") * 4.5;
+        // the tape is narrow when its longest note does not fit (§5): a tape of short notes
+        // or none still keeps about 7 characters for the name column
+        var minName = Math.Max(Size("HcTapeSmallFontSize") * 4.5, NoteWidth(Vm.LongestNote, Size("HcTapeSmallFontSize")));
         var total = 10 + Vm.TotalColumnWidth;
 
         Vm.ApplyTapeColumns(TapeColumns.For(TapeList.ActualWidth, entry, minName, total, _narrowTapeShows));
@@ -117,10 +119,32 @@ public sealed partial class TapeView : UserControl
 
     private readonly Dictionary<double, double> _charWidths = [];
 
+    /// <summary>How wide a note is drawn in the name column, at the given font size.</summary>
+    private double NoteWidth(string note, double fontSize)
+    {
+        if (string.IsNullOrEmpty(note) || fontSize <= 0)
+        {
+            return 0;
+        }
+
+        if (_noteWidth.Note == note && _noteWidth.FontSize == fontSize)
+        {
+            return _noteWidth.Width;
+        }
+
+        var probe = new TextBlock { Text = note, FontSize = fontSize };
+        probe.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+        _noteWidth = (note, fontSize, Math.Ceiling(probe.DesiredSize.Width) + 2);
+        return _noteWidth.Width;
+    }
+
+    private (string Note, double FontSize, double Width) _noteWidth = ("", 0, 0);
+
     private void OnVmPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         // a wider or narrower number column changes what fits beside it
-        if (e.PropertyName is nameof(MainViewModel.ValueColumnWidth) or nameof(MainViewModel.TotalColumnWidth))
+        if (e.PropertyName is nameof(MainViewModel.ValueColumnWidth) or nameof(MainViewModel.TotalColumnWidth)
+            or nameof(MainViewModel.LongestNote))
         {
             UpdateColumns();
             return;
