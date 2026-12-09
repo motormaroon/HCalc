@@ -114,6 +114,15 @@ public class AppSettingsTests : IDisposable
     }
 
     [Fact]
+    public void OlderFile_WithoutCheckForUpdates_ChecksForUpdates()
+    {
+        var path = At("older-updates.json");
+        File.WriteAllText(path, """{"ZoomPercent":80}""");
+
+        Assert.True(JsonStore.Load<AppSettings>(path, () => new AppSettings()).CheckForUpdates);
+    }
+
+    [Fact]
     public void OlderFile_WithoutTapeTextPercent_KeepsZoomAndGets100()
     {
         var path = At("older.json");

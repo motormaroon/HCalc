@@ -175,6 +175,7 @@ public sealed partial class MainWindow : Window
         RootGrid.Focus(FocusState.Programmatic);
 
         await StartAsync();
+        await CheckForUpdatesAsync();
     }
 
     /// <summary>
@@ -448,13 +449,104 @@ public sealed partial class MainWindow : Window
 
     private void ShowBanner(string message)
     {
+        _bannerUpdate = null;
+        BannerBar.ActionButton = null;
         BannerBar.Message = message;
         BannerBar.Visibility = Visibility.Visible;
         BannerBar.IsOpen = true;
     }
 
     private void OnBannerClosed(InfoBar sender, InfoBarClosedEventArgs args)
-        => BannerBar.Visibility = Visibility.Collapsed;
+    {
+        BannerBar.Visibility = Visibility.Collapsed;
+
+        // the owner closed the banner of a new version: it does not come back for that one (§14)
+        if (_bannerUpdate is { } update && args.Reason == InfoBarCloseReason.CloseButton)
+        {
+            _updateState = _updateState with { DismissedVersion = update.Version };
+            SaveUpdateState();
+        }
+
+        _bannerUpdate = null;
+    }
+
+    // ---- the update check (§14) ----
+
+    /// <summary>What the update check knows, from update.json.</summary>
+    private UpdateState _updateState = UpdateState.None;
+
+    /// <summary>The new version the banner shows, while it shows one.</summary>
+    private AvailableUpdate? _bannerUpdate;
+
+    /// <summary>
+    /// Once a day, when the setting is on, asks GitHub for the latest release. A newer one is
+    /// shown in a banner, unless that version's banner was closed, and in Settings › About.
+    /// HCalc only links to the release page: it never downloads or installs anything.
+    /// </summary>
+    private async Task CheckForUpdatesAsync()
+    {
+        _updateState = JsonStore.Load(App.UpdatePath, () => UpdateState.None);
+        if (!_settings.CheckForUpdates)
+        {
+            return;
+        }
+
+        var now = DateTimeOffset.Now;
+        if (UpdateCheck.IsDue(_updateState, now) && await UpdateService.FetchLatestAsync() is { } latest)
+        {
+            _updateState = _updateState with { LastCheck = now, LatestVersion = latest.Version, LatestUrl = latest.Url };
+            SaveUpdateState();
+        }
+
+        // the setting may have been turned off while GitHub was answering
+        if (!_settings.CheckForUpdates)
+        {
+            return;
+        }
+
+        _settingsWindow?.ShowUpdate(UpdateCheck.ToShow(_updateState, UpdateService.CurrentVersion, forBanner: false));
+        if (UpdateCheck.ToShow(_updateState, UpdateService.CurrentVersion, forBanner: true) is { } update
+            && !BannerBar.IsOpen)
+        {
+            ShowUpdateBanner(update);
+        }
+    }
+
+    private void ShowUpdateBanner(AvailableUpdate update)
+    {
+        ShowBanner($"HCalc {update.Version} is available.");
+        BannerBar.ActionButton = new HyperlinkButton
+        {
+            Content = "Download",
+            NavigateUri = new Uri(update.Url),
+        };
+        _bannerUpdate = update;
+    }
+
+    /// <summary>The setting was turned off: the banner of a new version goes, without counting as closed.</summary>
+    private void HideUpdate()
+    {
+        if (_bannerUpdate is not null)
+        {
+            _bannerUpdate = null;
+            BannerBar.IsOpen = false;
+            BannerBar.Visibility = Visibility.Collapsed;
+        }
+
+        _settingsWindow?.ShowUpdate(null);
+    }
+
+    private void SaveUpdateState()
+    {
+        try
+        {
+            JsonStore.Save(App.UpdatePath, _updateState);
+        }
+        catch (Exception)
+        {
+            // the update check is not worth crashing over
+        }
+    }
 
     /// <summary>
     /// Most of HCalc cannot take the focus (the display, the empty tape, the keypad keys), so
@@ -788,6 +880,11 @@ public sealed partial class MainWindow : Window
         }
 
         var window = new SettingsWindow(_settings);
+        if (_settings.CheckForUpdates)
+        {
+            window.ShowUpdate(UpdateCheck.ToShow(_updateState, UpdateService.CurrentVersion, forBanner: false));
+        }
+
         window.SettingsChanged += OnSettingsChanged;
         window.TapesFolderChanged += OnSettingsTapesFolderChanged;
         window.Closed += OnSettingsClosed;
@@ -832,6 +929,18 @@ public sealed partial class MainWindow : Window
         if (old.TapeSide != _settings.TapeSide)
         {
             _windowService.SetTapeSide(_settings.TapeSide);
+        }
+
+        if (old.CheckForUpdates != _settings.CheckForUpdates)
+        {
+            if (_settings.CheckForUpdates)
+            {
+                _ = CheckForUpdatesAsync();
+            }
+            else
+            {
+                HideUpdate();
+            }
         }
 
         if (old.TapeVisible != _settings.TapeVisible)

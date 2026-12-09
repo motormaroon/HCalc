@@ -90,6 +90,9 @@ public sealed record AppSettings : INormalizable<AppSettings>
     /// <summary>Whether the app starts with Windows. A cache only: the registry is the truth.</summary>
     public bool StartWithWindows { get; init; } = false;
 
+    /// <summary>Whether HCalc asks GitHub once a day for a newer version (§14). On unless turned off.</summary>
+    public bool CheckForUpdates { get; init; } = true;
+
     /// <summary>Whether the window is always on top.</summary>
     public bool Pinned { get; init; } = false;
 

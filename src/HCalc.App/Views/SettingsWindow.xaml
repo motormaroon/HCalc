@@ -358,6 +358,21 @@
                     </Grid>
                 </Border>
 
+                <!-- once a day HCalc asks GitHub for a newer version; it only links to it (§14) -->
+                <Border Style="{StaticResource RowCard}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock
+                            Text="Check for updates"
+                            Style="{StaticResource RowLabel}"
+                            ToolTipService.ToolTip="Once a day HCalc asks GitHub whether a newer version is out. Nothing is downloaded or installed by itself." />
+                        <ToggleSwitch x:Name="CheckForUpdatesSwitch" Grid.Column="1" Style="{StaticResource RowSwitch}" />
+                    </Grid>
+                </Border>
+
                 <!-- About (§14) -->
                 <TextBlock Text="About" Style="{StaticResource SectionTitle}" />
 
@@ -367,6 +382,10 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
                         <TextBlock x:Name="VersionText" Style="{StaticResource RowLabel}" />
                         <HyperlinkButton
                             x:Name="GitHubLink"
@@ -375,6 +394,12 @@
                             NavigateUri="https://github.com/motormaroon/HCalc"
                             ToolTipService.ToolTip="https://github.com/motormaroon/HCalc"
                             VerticalAlignment="Center" />
+                        <HyperlinkButton
+                            x:Name="UpdateLink"
+                            Grid.Row="1"
+                            Grid.ColumnSpan="2"
+                            Padding="0,2,0,4"
+                            Visibility="Collapsed" />
                     </Grid>
                 </Border>
 

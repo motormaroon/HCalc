@@ -46,6 +46,9 @@ public partial class App : Application
     /// <summary>The state of the app at the last exit (§8.4).</summary>
     public static string SessionPath => Path.Combine(DataFolder, "session.json");
 
+    /// <summary>What the update check knows: when it last asked, what it found, what was dismissed (§14).</summary>
+    public static string UpdatePath => Path.Combine(DataFolder, "update.json");
+
     /// <summary>The copies of the tapes that could not be saved (§8.1).</summary>
     public static string RecoveryFolder => Path.Combine(DataFolder, "recovery");
 

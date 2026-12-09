@@ -158,6 +158,7 @@ public sealed partial class SettingsWindow : Window
 
         CloseToTraySwitch.IsOn = _current.CloseToTray;
         StartWithWindowsSwitch.IsOn = _current.StartWithWindows;
+        CheckForUpdatesSwitch.IsOn = _current.CheckForUpdates;
 
         VersionText.Text = "HCalc " + Version();
 
@@ -177,6 +178,7 @@ public sealed partial class SettingsWindow : Window
         OpacitySlider.ValueChanged += OnOpacityChanged;
         CloseToTraySwitch.Toggled += OnSettingChanged;
         StartWithWindowsSwitch.Toggled += OnSettingChanged;
+        CheckForUpdatesSwitch.Toggled += OnSettingChanged;
     }
 
     /// <summary>The version of the app, as the assembly knows it.</summary>
@@ -368,6 +370,7 @@ public sealed partial class SettingsWindow : Window
             SeeThroughPercent = (int)OpacitySlider.Value,
             CloseToTray = CloseToTraySwitch.IsOn,
             StartWithWindows = StartWithWindowsSwitch.IsOn,
+            CheckForUpdates = CheckForUpdatesSwitch.IsOn,
         };
 
         if (settings == _current)
@@ -430,6 +433,17 @@ public sealed partial class SettingsWindow : Window
         catch (Exception)
         {
             // no file manager: nothing to do about it here
+        }
+    }
+
+    /// <summary>A newer version in About, as a link to its release page; null hides it (§14).</summary>
+    public void ShowUpdate(AvailableUpdate? update)
+    {
+        UpdateLink.Visibility = update is null ? Visibility.Collapsed : Visibility.Visible;
+        if (update is not null)
+        {
+            UpdateLink.Content = $"HCalc {update.Version} is available: download";
+            UpdateLink.NavigateUri = new Uri(update.Url);
         }
     }
 
