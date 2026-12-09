@@ -291,13 +291,29 @@
                                 Margin="8,0,0,0"
                                 Visibility="{Binding IsEditingLabel, Converter={StaticResource BoolToVisibility}}" />
 
-                            <!-- The label of the line that is being typed (Tab). -->
+                            <!--
+                                The line being typed has no note yet: how to add one (§7.3).
+                                Clicking it opens the note too.
+                            -->
+                            <TextBlock
+                                Text="Tab: note"
+                                Foreground="{ThemeResource HcSecondaryText}"
+                                FontSize="{ThemeResource HcTapeSmallFontSize}"
+                                FontStyle="Italic"
+                                Margin="8,0,0,0"
+                                VerticalAlignment="Center"
+                                TextTrimming="CharacterEllipsis"
+                                Tapped="OnNoteHintTapped"
+                                Visibility="{Binding ShowNoteHint, Converter={StaticResource BoolToVisibility}}" />
+
+                            <!-- The label of the line that is being typed (Tab). The keys that
+                                 finish the line are caught before the box types them. -->
                             <TextBox
                                 Style="{StaticResource LineEditorStyle}"
                                 Text="{Binding Label, Mode=TwoWay}"
                                 Margin="8,0,0,0"
                                 Tag="draft"
-                                KeyDown="OnDraftLabelKeyDown"
+                                PreviewKeyDown="OnDraftLabelKeyDown"
                                 TextChanged="OnDraftLabelTextChanged"
                                 Visibility="{Binding IsDraftLabelOpen, Converter={StaticResource BoolToVisibility}}" />
                         </Grid>

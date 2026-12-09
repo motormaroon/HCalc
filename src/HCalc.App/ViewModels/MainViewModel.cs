@@ -452,7 +452,7 @@ public sealed partial class MainViewModel : ObservableObject
             return;
         }
 
-        var text = label ?? "";
+        var text = NoteText.Tidy(label);
         if (text.Length > CalcEngine.MaxLabelLength)
         {
             text = text[..CalcEngine.MaxLabelLength];
@@ -793,16 +793,28 @@ public sealed partial class MainViewModel : ObservableObject
 
     // ---- the label of the line that is being typed (§7.3) ----
 
-    /// <summary>Opens the label of the line that is being typed (Tab).</summary>
+    /// <summary>
+    /// Opens the label of the line that is being typed (Tab), before or after its amount:
+    /// a note can be spoken first and the amount typed after it (§7.3).
+    /// </summary>
     public void BeginDraftLabel()
     {
-        if (_engine.Entry.Length == 0)
-        {
-            return;
-        }
-
         _draftLabelOpen = true;
+        UpdateDraftLineText();
         InputMode = InputMode.DraftLabel;
+        ApplyEditState();
+    }
+
+    /// <summary>
+    /// Goes back from the label to the amount without finishing the line (Tab again). The
+    /// label stays; Esc (<paramref name="keep"/> false) drops it.
+    /// </summary>
+    public void LeaveDraftLabel(bool keep)
+    {
+        _engine.EntryLabel = keep ? NoteText.Tidy(_engine.EntryLabel) : "";
+        _draftLabelOpen = false;
+        UpdateDraftLineText();
+        InputMode = InputMode.Calculator;
         ApplyEditState();
     }
 
@@ -814,6 +826,14 @@ public sealed partial class MainViewModel : ObservableObject
     /// </summary>
     public void CommitDraftLabel(string key)
     {
+        // a note spoken before its amount: there is no line to finish yet, so back to the amount
+        if (_engine.Entry.Length == 0)
+        {
+            LeaveDraftLabel(keep: true);
+            return;
+        }
+
+        _engine.EntryLabel = NoteText.Tidy(_engine.EntryLabel);
         _draftLabelOpen = false;
         InputMode = InputMode.Calculator;
 
@@ -1119,7 +1139,8 @@ public sealed partial class MainViewModel : ObservableObject
         var entry = _engine.Entry;
         var isDraft = Lines.Count > 0 && Lines[^1].IsInProgress;
 
-        if (entry.Length == 0)
+        // the line being typed shows from its first digit, or from its note when that comes first
+        if (entry.Length == 0 && !_draftLabelOpen && _engine.EntryLabel.Length == 0)
         {
             if (isDraft)
             {
@@ -1139,7 +1160,8 @@ public sealed partial class MainViewModel : ObservableObject
 
         var draft = Lines[^1];
         draft.OpText = OpSymbol(_engine.Pending ?? Op.Start);
-        draft.RawValueText = _engine.EntryIsPercent
+        draft.RawValueText = entry.Length == 0 ? ""
+            : _engine.EntryIsPercent
             ? NumberFormatter.FormatEntry(entry, PlainNumbers) + "%"
             : NumberFormatter.FormatEntry(entry, _numbers);
         draft.Label = _engine.EntryLabel;

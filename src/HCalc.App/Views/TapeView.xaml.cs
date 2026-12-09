@@ -17,8 +17,6 @@ namespace HCalc.App.Views;
 /// </summary>
 public sealed partial class TapeView : UserControl
 {
-    private const int VirtualKeyShift = 0x10;
-
     /// <summary>The line the menus of the tape belong to.</summary>
     private int _menuIndex = -1;
 
@@ -179,6 +177,13 @@ public sealed partial class TapeView : UserControl
     {
         if (Vm is null || (sender as FrameworkElement)?.DataContext is not TapeLineViewModel line)
         {
+            return;
+        }
+
+        // the line being typed is not on the tape yet: its note is the draft label
+        if (line.IsInProgress)
+        {
+            Vm.BeginDraftLabel();
             return;
         }
 
@@ -357,10 +362,20 @@ public sealed partial class TapeView : UserControl
         }
     }
 
+    private void OnNoteHintTapped(object sender, TappedRoutedEventArgs e) => Vm?.BeginDraftLabel();
+
     private void OnDraftLabelKeyDown(object sender, KeyRoutedEventArgs e)
     {
         if (Vm is null)
         {
+            return;
+        }
+
+        // Tab goes back to the amount and keeps the note; Esc drops the note (§7.3)
+        if (e.Key is VirtualKey.Tab or VirtualKey.Escape)
+        {
+            Vm.LeaveDraftLabel(keep: e.Key == VirtualKey.Tab);
+            e.Handled = true;
             return;
         }
 
@@ -388,7 +403,9 @@ public sealed partial class TapeView : UserControl
     }
 
     /// <summary>
-    /// The key that finishes the line that is being typed: Enter and the operator keys.
+    /// The key that finishes the line that is being typed: Enter and the operator keys of
+    /// the numpad. The "+", "-", "/" and "*" of the main keyboard are typed into the note,
+    /// so "1/2 kg" or a dictated "-" does not finish the line halfway (§7.3).
     /// </summary>
     private static string? DraftLabelKey(VirtualKey key)
     {
@@ -410,29 +427,8 @@ public sealed partial class TapeView : UserControl
                 return "/";
         }
 
-        // the keys of the keyboard layout: "+" is Shift and "=", "*" is Shift and "8"
-        switch ((int)key)
-        {
-            case 0xBB:
-                return IsShiftDown() ? "+" : null;
-
-            case 0xBD:
-                return "-";
-
-            case 0xBF:
-                return "/";
-
-            case 0x38:
-                return IsShiftDown() ? "*" : null;
-        }
-
         return null;
     }
-
-    private static bool IsShiftDown() => (GetKeyState(VirtualKeyShift) & 0x8000) != 0;
-
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    private static extern short GetKeyState(int virtualKey);
 
     /// <summary>
     /// Puts the cursor in the editor of a line. The editor only exists after the next layout

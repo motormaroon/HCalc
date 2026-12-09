@@ -15,6 +15,7 @@ public sealed partial class TapeLineViewModel : ObservableObject
 
     /// <summary>The label of the line (§7.3).</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowNoteHint))]
     public partial string Label { get; set; } = "";
 
     /// <summary>The running total of the line; empty for a "=" line.</summary>
@@ -59,6 +60,7 @@ public sealed partial class TapeLineViewModel : ObservableObject
 
     /// <summary>True for the line that is being typed and is not committed yet.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowNoteHint))]
     public partial bool IsInProgress { get; set; }
 
     /// <summary>The place of the line in the tape.</summary>
@@ -81,6 +83,7 @@ public sealed partial class TapeLineViewModel : ObservableObject
     /// <summary>True while the label of the line that is being typed is being edited (Tab).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowName))]
+    [NotifyPropertyChangedFor(nameof(ShowNoteHint))]
     public partial bool IsDraftLabelOpen { get; set; }
 
     /// <summary>The text of the editor that is open.</summary>
@@ -102,6 +105,11 @@ public sealed partial class TapeLineViewModel : ObservableObject
 
     /// <summary>The name column is shown unless hidden, and always while the name is being edited or typed.</summary>
     public bool ShowName => !HideName || IsEditingLabel || IsDraftLabelOpen;
+
+    /// <summary>
+    /// The line being typed has no note yet: it says how to add one, "Tab: note" (§7.3).
+    /// </summary>
+    public bool ShowNoteHint => IsInProgress && !IsDraftLabelOpen && Label.Length == 0;
 
     /// <summary>True for the first line only: only it can be a start value.</summary>
     public bool CanBeStartValue => Index == 0;

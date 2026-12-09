@@ -145,7 +145,12 @@ Everything shown (running totals per line, `=` values, display) is **derived** f
 
 ### 7.3 Labels
 
-- While typing an entry, **Tab** moves to the label field for that line; Enter or an operator key commits the line and returns to number entry.
+Labels (notes) are meant to be typed or spoken with speech-to-text.
+
+- **Tab** opens the note of the line being typed, before or after its amount: a note can be spoken first and the amount typed after it. Tab in the note goes back to the amount and keeps the note; Esc in the note drops the note only.
+- In the note, **Enter** or a **numpad** operator (+ − × ÷) finishes the line, and is never typed into the note. The + − / * of the main keyboard are typed into the note ("1/2 kg", "Coupon - store"), so a note is never cut off halfway. With no amount yet, they go back to the amount instead.
+- The line being typed shows "Tab: note" in its note column until it has one; clicking that opens the note too.
+- A note keeps no full stop at its end (dictation adds one); an ellipsis stays. Leading and trailing spaces are trimmed.
 - Click a line's label area to add or edit its label later.
 - Labels are single-line, max 100 characters.
 
@@ -269,7 +274,7 @@ Cycles through the most recently used tapes (up to 10), like Alt+Tab: hold Ctrl 
 | Backspace | Delete last digit |
 | `%` | Percent |
 | F9 | ± |
-| Tab | Edit label of the current line |
+| Tab | Note of the line being typed (again: back to the amount) |
 | Ctrl+C / Ctrl+V | Copy result / paste numbers |
 | Ctrl+Z / Ctrl+Y | Undo / redo |
 | Ctrl+N | New tape (same as C) |
