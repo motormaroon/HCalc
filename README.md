@@ -1,5 +1,7 @@
 # HCalc
 
+[![Tests](https://github.com/motormaroon/HCalc/actions/workflows/tests.yml/badge.svg)](https://github.com/motormaroon/HCalc/actions/workflows/tests.yml)
+
 The **history calculator**: a small Windows 11 calculator that keeps the history
 of every calculation, so you can always see where a total came from.
 

@@ -1,0 +1,40 @@
+# Runs the tests and builds the app on every push and pull request to main.
+#
+# Kept free: GitHub-hosted standard runners cost nothing for a public repository.
+# Every job below runs only while the repository is public, so if it is ever made
+# private again the jobs are skipped instead of using paid minutes. Nothing is
+# uploaded (no artifacts, no caches), so no storage is used either.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# a newer push cancels the run still going for the same branch
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: ${{ !github.event.repository.private }}
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Tests
+        run: dotnet test tests/HCalc.Core.Tests -c Release
+
+      - name: Build the app
+        run: dotnet build src/HCalc.App -c Release -p:Platform=x64
